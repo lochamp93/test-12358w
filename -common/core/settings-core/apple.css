@@ -1029,3 +1029,23 @@ html.apple .setting-item.setting-item-segmented > div:first-child:empty { displa
 html.apple .setting-item.setting-item-segmented .setting-item-content { flex: 1 1 auto; justify-content: stretch; }
 html.apple .setting-item.setting-item-segmented .segmented-field { width: 100%; }
 html.apple .setting-group.setting-group-bare .setting-item.setting-item-segmented { padding-left: 0; padding-right: 0; }
+
+/* ---------- Texte sur plusieurs lignes ("type": "textarea") ----------
+   Libellé au-dessus, zone de saisie sur toute la largeur de la case */
+html.apple .setting-item.setting-item-textarea { flex-direction: column; align-items: stretch; gap: 8px; }
+html.apple .setting-item-textarea .setting-item-content { width: 100%; }
+html.apple .setting-item-textarea textarea {
+	width: 100%;
+	box-sizing: border-box;
+	min-height: 120px;
+	margin: 0;
+	padding: 10px 12px;
+	border: 0;
+	border-radius: 10px;
+	background: var(--ui-fill);
+	color: var(--ui-text);
+	font: 400 13px/1.45 var(--ui-font, -apple-system, "Segoe UI", sans-serif);
+	resize: vertical;
+	outline: none;
+}
+html.apple .setting-item-textarea textarea::placeholder { color: var(--ui-text-tertiary); }

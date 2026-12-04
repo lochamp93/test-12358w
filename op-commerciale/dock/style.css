@@ -1,0 +1,334 @@
+/* Op commerciale : dock OBS, DA Streamertools (s'appuie sur -common/styles/apple.css), thème sombre */
+
+html,
+body {
+	min-height: 100%;
+	margin: 0;
+}
+
+body {
+	padding: 0 12px 20px;
+	box-sizing: border-box;
+	font-size: 15px;
+}
+
+[hidden] { display: none !important; }
+
+.card,
+.group,
+.panel {
+	background: var(--ui-bg-elevated);
+	border-radius: var(--ui-radius);
+}
+
+.secondary,
+.muted { color: var(--ui-text-secondary); }
+.muted { font-size: 13px; margin: 6px 4px; }
+
+/* ---------- En-tête ---------- */
+
+#header {
+	position: sticky;
+	top: 0;
+	z-index: 5;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0 -12px 12px;
+	padding: 12px;
+	background: var(--ui-bg);
+}
+
+.dock-title {
+	flex: 1;
+	font-family: var(--ui-font-display);
+	font-size: 17px;
+	font-weight: 600;
+}
+
+/* Pastille d'état du giveaway */
+.phase {
+	font-size: 12px;
+	font-weight: 600;
+	padding: 4px 10px;
+	border-radius: 999px;
+	background: var(--ui-fill-strong);
+	color: var(--ui-text-secondary);
+	white-space: nowrap;
+}
+.phase.green { background: color-mix(in srgb, var(--ui-green) 22%, transparent); color: var(--ui-green); }
+.phase.blue { background: var(--ui-accent-soft); color: var(--ui-accent); }
+
+/* Connexion Streamer.bot : simple point */
+.status {
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: var(--ui-red);
+	flex-shrink: 0;
+}
+.status.on { background: var(--ui-green); }
+
+html.apple a.ui-icon.icon-link {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	width: 32px;
+	height: 32px;
+	border-radius: 50%;
+	background: var(--ui-glass);
+	box-shadow: var(--ui-glass-shadow);
+	color: var(--ui-text-secondary);
+	text-decoration: none;
+}
+html.apple a.ui-icon.icon-link svg { width: 18px; height: 18px; fill: currentColor; }
+html.apple a.ui-icon.icon-link:active { filter: brightness(.94); }
+/* ---------- Bandeaux ---------- */
+
+.panel {
+	padding: 14px 16px;
+	margin-bottom: 12px;
+	font-size: 13px;
+	line-height: 1.45;
+}
+.panel.warning strong { display: block; font-size: 15px; margin-bottom: 4px; }
+.panel.warning strong::before {
+	content: "";
+	display: inline-block;
+	width: 8px;
+	height: 8px;
+	margin-right: 6px;
+	border-radius: 50%;
+	background: var(--ui-orange);
+	vertical-align: 1px;
+}
+.panel p, .panel ol { margin: 6px 0; color: var(--ui-text-secondary); }
+.panel ol { padding-left: 18px; }
+.panel .row { margin-top: 10px; }
+
+code {
+	font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+	font-size: 12px;
+	background: var(--ui-fill);
+	padding: 1px 5px;
+	border-radius: 6px;
+}
+
+.row { display: flex; gap: 8px; }
+.row > * { flex: 1; min-width: 0; }
+.ws-fields > input { flex: 1 1 0; }
+
+html.apple a.button-link {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	height: 44px;
+	padding: 0 18px;
+	border-radius: 999px;
+	background: var(--ui-accent);
+	color: #fff;
+	font-weight: 600;
+	text-decoration: none;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+#main.disabled { opacity: 0.4; pointer-events: none; }
+/* Boutons ronds (symboles SF) */
+html.apple button.round {
+	width: 36px;
+	height: 36px;
+	padding: 0;
+	border-radius: 50%;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	background: var(--ui-fill-strong);
+	color: var(--ui-text);
+}
+html.apple button.round svg { width: 18px; height: 18px; fill: currentColor; }
+html.apple button.round[data-icon^="chevron"] svg { width: 9px; height: 15px; }
+/* Centrage optique : la pointe du chevron pèse plus que ses branches */
+html.apple #prevButton svg { transform: translateX(-1.5px); }
+html.apple #nextButton svg { transform: translateX(1.5px); }
+html.apple button.round:hover { filter: brightness(1.15); }
+html.apple button.round:disabled { opacity: .35; filter: none; cursor: default; }
+/* Œil : en couleur quand le message est à l'écran */
+html.apple button.round.on { background: var(--ui-accent); color: #fff; }
+.bar {
+	height: 4px;
+	margin-top: 10px;
+	border-radius: 2px;
+	background: var(--ui-fill-strong);
+	overflow: hidden;
+}
+.bar > i {
+	display: block;
+	height: 100%;
+	width: 100%;
+	background: var(--ui-accent);
+	transform-origin: left;
+	transform: scaleX(1);
+	transition: transform .25s linear;
+}
+html.apple button.text-link {
+	width: auto;
+	height: auto;
+	padding: 0 2px;
+	background: none;
+	box-shadow: none;
+	color: var(--ui-accent);
+	font-size: 13px;
+	font-weight: 500;
+	flex-shrink: 0;
+	cursor: pointer;
+}
+html.apple button.text-link:hover { background: none; text-decoration: underline; }
+html.apple button.text-link.confirming { color: var(--ui-red); font-weight: 600; }
+/* ---------- Notification ---------- */
+
+#toast {
+	position: fixed;
+	left: 50%;
+	bottom: 14px;
+	transform: translateX(-50%) translateY(8px);
+	background: var(--ui-bg-elevated);
+	color: var(--ui-text);
+	box-shadow: var(--ui-shadow-pop);
+	padding: 10px 16px;
+	border-radius: 999px;
+	font-size: 13px;
+	font-weight: 600;
+	opacity: 0;
+	transition: opacity .2s, transform .2s;
+	pointer-events: none;
+	max-width: 90vw;
+	text-align: center;
+	z-index: 10;
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+
+/* ---------- Op commerciale ---------- */
+
+.section-title {
+	margin: 18px 4px 6px;
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--ui-text-secondary);
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+.section-title:first-child { margin-top: 4px; }
+
+.group { overflow: hidden; margin-bottom: 10px; }
+.group:empty { display: none; }
+
+/* Liste des opérations */
+.op-row {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 10px 14px;
+	cursor: pointer;
+	position: relative;
+}
+.op-row + .op-row::before { content: ""; position: absolute; top: 0; left: 58px; right: 0; height: 0.5px; background: var(--ui-separator); }
+.op-row.selected { background: var(--ui-fill); }
+.op-row.later { opacity: 0.55; }
+.op-logo {
+	flex-shrink: 0;
+	width: 32px;
+	height: 32px;
+	border-radius: 8px;
+	overflow: hidden;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	color: #fff;
+	font-weight: 700;
+	font-size: 15px;
+}
+.op-logo img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
+.op-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.op-name { font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.op-meta { font-size: 13px; color: var(--ui-text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.op-live {
+	flex-shrink: 0;
+	font-size: 11px;
+	font-weight: 600;
+	padding: 2px 8px;
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--ui-red) 22%, transparent);
+	color: var(--ui-red);
+}
+
+/* Segment */
+#nowCard { padding: 14px 16px 16px; margin-bottom: 10px; }
+.now-head { display: flex; align-items: center; gap: 10px; }
+.now-title { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; }
+.now-buttons { display: flex; gap: 6px; flex-shrink: 0; }
+.now-line {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-top: 10px;
+	font-size: 13px;
+	color: var(--ui-text-secondary);
+}
+.now-line .value { margin-left: auto; color: var(--ui-text); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.now-line .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ui-red); flex-shrink: 0; }
+.now-line .stepper { margin-left: 8px; display: inline-flex; gap: 4px; }
+html.apple .stepper button {
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	border-radius: 50%;
+	background: var(--ui-fill-strong);
+	color: var(--ui-text);
+	font-size: 17px;
+	font-weight: 500;
+	line-height: 1;
+}
+html.apple button.round.stop { background: var(--ui-red); color: #fff; }
+html.apple button.round.start { background: var(--ui-accent); color: #fff; }
+
+/* Brief */
+.group-head { height: 44px; padding: 0 14px; display: flex; align-items: center; }
+.group-head span:first-child { font-size: 15px; font-weight: 600; }
+.group-head .count { margin-left: auto; font-size: 13px; color: var(--ui-text-secondary); }
+.brief-row {
+	margin-left: 14px;
+	padding: 11px 14px 11px 0;
+	box-shadow: inset 0 0.5px 0 var(--ui-separator);
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	font-size: 15px;
+	line-height: 1.35;
+}
+.brief-row small { display: block; margin-top: 2px; font-size: 13px; color: var(--ui-text-secondary); }
+.brief-row.check { cursor: pointer; }
+.brief-row.check.done .label { color: var(--ui-text-secondary); }
+.brief-row .tick { flex-shrink: 0; width: 22px; height: 22px; margin-top: -1px; }
+.brief-empty { margin-left: 14px; padding: 11px 14px 12px 0; box-shadow: inset 0 0.5px 0 var(--ui-separator); font-size: 13px; color: var(--ui-text-secondary); }
+
+/* Actions */
+html.apple .actions > button.text-button {
+	display: block;
+	width: 100%;
+	height: 44px;
+	padding: 0 14px;
+	background: none;
+	box-shadow: none;
+	border-radius: 0;
+	color: var(--ui-accent);
+	font-weight: 400;
+	font-size: 15px;
+	text-align: left;
+}
+html.apple .actions > button.text-button { position: relative; }
+html.apple .actions > button.text-button + button.text-button::before { content: ""; position: absolute; top: 0; left: 14px; right: 0; height: 0.5px; background: var(--ui-separator); }
+html.apple .actions > button.text-button:disabled { color: var(--ui-text-tertiary); }

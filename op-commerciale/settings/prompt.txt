@@ -1,0 +1,19 @@
+Je suis streameur ou streameuse et je prépare une opération commerciale en live. Je te colle ci-dessous le brief de la marque. Résume-le pour mon outil de live, en respectant exactement le format suivant, sans aucun autre texte avant ou après, sans gras ni italique :
+
+# À mentionner
+- un point à dire pendant le live, une ligne par point, phrase courte (15 mots maximum)
+
+# À éviter
+- un sujet, un mot ou une formulation interdite par la marque, une ligne par point
+
+# Livrables
+- Format et durée | Consignes en une phrase | Échéance
+
+Règles :
+- Garde l'ordre d'importance de la marque : les points obligatoires en premier.
+- Pas de code promo, de lien ni de prix dans « À mentionner » : mon outil les affiche déjà. Garde seulement les arguments et les messages à faire passer.
+- Dans « Livrables », mets uniquement les contenus à produire en plus du live (TikTok, Short YouTube, story, post…). Exemple : « TikTok, 45 s | Recette en accéléré, logo visible au début | avant le 15/12 ».
+- Si une section n'a rien, écris la ligne « - Rien de particulier ».
+- Écris en français, au tutoiement si le brief s'adresse à la communauté.
+
+Voici le brief :

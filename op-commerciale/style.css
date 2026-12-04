@@ -1,0 +1,371 @@
+/* Op commerciale : overlay. La mention et la carte promo forment un seul bloc,
+   centré dans la source (la taille et la position se choisissent dans OBS). */
+
+@font-face { font-family: "SF Pro Overlay"; src: local("SF Pro Text Regular"), local("SFProText-Regular"), url("../-common/resources/fonts/SF-Pro-Text-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "SF Pro Overlay"; src: local("SF Pro Text Medium"), local("SFProText-Medium"), url("../-common/resources/fonts/SF-Pro-Text-Medium.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "SF Pro Overlay"; src: local("SF Pro Display Semibold"), local("SFProDisplay-Semibold"), url("../-common/resources/fonts/SF-Pro-Display-Semibold.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "SF Pro Overlay"; src: local("SF Pro Display Bold"), local("SFProDisplay-Bold"), url("../-common/resources/fonts/SF-Pro-Display-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+
+html,
+body {
+	margin: 0;
+	width: 100%;
+	height: 100%;
+	overflow: hidden;
+	background: transparent;
+}
+
+[hidden] { display: none !important; }
+
+#widget {
+	--font: "SF Pro Overlay";
+	--scale: 1;
+	--brand: #0A84FF;
+	--code: #0A84FF;
+	--box: rgba(255, 255, 255, 0.96);
+	--text: #1C1C1E;
+	--text-2: #6C6C70;
+	--chip: #F2F2F7;
+	--tag-bg: rgba(0, 0, 0, 0.68);
+	--tag-text: #FFFFFF;
+	--strip: #1C1C1E;
+	--strip-text: #FFFFFF;
+	--fold-ms: 520ms;
+	position: fixed;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-family: var(--font), "SF Pro Overlay", -apple-system, "Segoe UI", sans-serif;
+	color: var(--text);
+}
+
+#widget.theme-dark {
+	--box: rgba(28, 28, 30, 0.92);
+	--text: #FFFFFF;
+	--text-2: #AEAEB2;
+	--chip: rgba(255, 255, 255, 0.10);
+	--strip: rgba(0, 0, 0, 0.55);
+}
+
+#stage {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	zoom: var(--scale);
+}
+
+/* ---------- Bloc commun ---------- */
+
+.opc { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+
+.opc .tag {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	white-space: nowrap;
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 1.2;
+}
+.opc .tag .t-brand { font-weight: 500; }
+.opc .tag .t-brand::before { content: "·"; margin-right: 6px; opacity: 0.55; }
+
+/* Repli de la carte : la hauteur (ou la largeur pour le Bandeau) passe de 0 à son contenu */
+.opc .fold {
+	display: grid;
+	grid-template-rows: 0fr;
+	opacity: 0;
+	transition: grid-template-rows var(--fold-ms) cubic-bezier(.32, .72, 0, 1), opacity calc(var(--fold-ms) * 0.7) ease;
+}
+.opc .fold-inner { min-height: 0; min-width: 0; overflow: hidden; }
+.opc.expanded .fold { grid-template-rows: 1fr; opacity: 1; }
+
+.opc .logo {
+	flex: none;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	overflow: hidden;
+	background: var(--brand);
+	color: #FFFFFF;
+	font-weight: 700;
+}
+.opc .logo img { width: 100%; height: 100%; object-fit: contain; background: #FFFFFF; }
+
+.opc .name { font-size: 17px; font-weight: 700; color: var(--text); }
+.opc .offer { font-size: 15px; font-weight: 600; line-height: 1.3; color: var(--text); }
+.opc .code-label { font-size: 13px; color: var(--text-2); }
+.opc .code { font-weight: 700; letter-spacing: 0.06em; color: var(--code); }
+.opc .hint { font-size: 12px; color: var(--text-2); text-align: center; }
+.opc .qr { flex: none; background: #FFFFFF; border-radius: 10px; padding: 7px; box-sizing: border-box; }
+.opc .qr svg { display: block; width: 100%; height: 100%; }
+.opc .qr:empty { display: none; }
+
+/* ---------- Minimaliste : étiquette au-dessus d'une pilule ---------- */
+
+.layout-minimal .opc .box { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+
+.layout-minimal .opc .tag {
+	padding: 6px 12px;
+	border-radius: 999px;
+	background: var(--tag-bg);
+	color: var(--tag-text);
+}
+.layout-minimal .opc .content {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 6px 16px 6px 6px;
+	border-radius: 999px;
+	background: var(--box);
+	white-space: nowrap;
+}
+.layout-minimal .opc .logo { width: 30px; height: 30px; border-radius: 50%; font-size: 14px; }
+.layout-minimal .opc .info { display: contents; }
+.layout-minimal .opc .name,
+.layout-minimal .opc .hint,
+.layout-minimal .opc .qr { display: none; }
+.layout-minimal .opc .offer { font-size: 15px; }
+.layout-minimal .opc .code-wrap { display: flex; align-items: baseline; gap: 6px; }
+.layout-minimal .opc .code { font-size: 15px; }
+
+/* ---------- Carte et Vertical : bandeau de mention en tête de la carte ---------- */
+
+.layout-card .opc,
+.layout-vertical .opc { gap: 0; }
+
+.layout-card .opc .box,
+.layout-vertical .opc .box {
+	border-radius: 20px;
+	overflow: hidden;
+	background: var(--box);
+	box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+}
+.layout-card .opc .tag,
+.layout-vertical .opc .tag {
+	display: flex;
+	padding: 8px 16px;
+	background: var(--strip);
+	color: var(--strip-text);
+	letter-spacing: 0.01em;
+}
+/* Carte dépliée : la marque est dans la carte, le bandeau ne garde que la mention */
+.layout-card .opc.expanded .t-brand,
+.layout-vertical .opc.expanded .t-brand { display: none; }
+
+.layout-card .opc .content {
+	width: 360px;
+	box-sizing: border-box;
+	padding: 16px;
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	grid-template-areas:
+		"logo name qr"
+		"offer offer qr"
+		"code code qr"
+		"hint hint qr";
+	column-gap: 10px;
+	row-gap: 8px;
+	align-items: center;
+}
+.layout-card .opc .logo { grid-area: logo; width: 32px; height: 32px; border-radius: 9px; font-size: 15px; }
+.layout-card .opc .info { display: contents; }
+.layout-card .opc .name { grid-area: name; }
+.layout-card .opc .offer { grid-area: offer; }
+.layout-card .opc .code-wrap { grid-area: code; padding: 8px 10px; border-radius: 12px; background: var(--chip); text-align: center; }
+.layout-card .opc .code-label { display: none; }
+.layout-card .opc .code { font-size: 19px; }
+.layout-card .opc .hint { grid-area: hint; }
+.layout-card .opc .qr { grid-area: qr; width: 128px; height: 128px; margin-left: 6px; }
+.layout-card .opc.no-qr .content { width: 300px; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "logo name" "offer offer" "code code" "hint hint"; }
+
+.layout-vertical .opc .tag { justify-content: center; }
+.layout-vertical .opc .content {
+	width: 220px;
+	box-sizing: border-box;
+	padding: 18px 16px 18px;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 10px;
+	text-align: center;
+}
+.layout-vertical .opc .logo { width: 56px; height: 56px; border-radius: 15px; font-size: 24px; }
+.layout-vertical .opc .info { display: flex; flex-direction: column; gap: 6px; }
+.layout-vertical .opc .qr { width: 164px; height: 164px; order: 3; }
+.layout-vertical .opc .code-wrap { order: 4; width: 100%; padding: 9px 0; border-radius: 12px; background: var(--chip); }
+.layout-vertical .opc .code-label { display: none; }
+.layout-vertical .opc .code { font-size: 19px; }
+.layout-vertical .opc .hint { order: 5; }
+
+/* ---------- Bandeau : barre horizontale, la carte se déplie vers la droite ---------- */
+
+.layout-banner .opc { gap: 0; }
+.layout-banner .opc .box {
+	display: flex;
+	align-items: center;
+	min-height: 76px;
+	padding: 0 14px 0 18px;
+	gap: 0;
+	border-radius: 18px;
+	background: rgba(18, 20, 26, 0.92);
+	box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+	color: #FFFFFF;
+}
+#widget.theme-light.layout-banner .opc .box { background: var(--box); color: var(--text); }
+.layout-banner .opc .tag {
+	font-size: 12px;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: #AEAEB2;
+	padding: 12px 0;
+}
+#widget.theme-light.layout-banner .opc .tag { color: var(--text-2); }
+.layout-banner .opc .fold { grid-template-rows: none; grid-template-columns: 0fr; transition-property: grid-template-columns, opacity; }
+.layout-banner .opc.expanded .fold { grid-template-columns: 1fr; }
+.layout-banner .opc .content {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	padding: 10px 0 10px 18px;
+	white-space: nowrap;
+}
+.layout-banner .opc .logo { order: -1; width: 44px; height: 44px; border-radius: 11px; font-size: 20px; }
+.layout-banner .opc .info { display: flex; flex-direction: column; gap: 2px; }
+.layout-banner .opc .name { display: none; } /* la marque est déjà dans la mention */
+.layout-banner .opc .offer { font-size: 16px; color: inherit; }
+.layout-banner .opc .code-wrap { display: flex; align-items: center; gap: 10px; margin-left: 10px; }
+.layout-banner .opc .code { padding: 7px 14px; border-radius: 10px; background: var(--brand); color: #FFFFFF; font-size: 17px; }
+.layout-banner .opc .hint { display: none; }
+.layout-banner .opc .qr { width: 60px; height: 60px; padding: 4px; border-radius: 8px; }
+
+/* ---------- Apparition et disparition du bloc ---------- */
+
+.opc.enter { animation: opc-in var(--in-ms, 600ms) cubic-bezier(.32, .72, 0, 1) both; }
+.in-fade .opc.enter { animation-name: opc-fade-in; }
+.in-zoom .opc.enter { animation-name: opc-zoom-in; }
+.in-none .opc.enter { animation: none; }
+.opc.leave { animation: opc-fade-out 380ms ease both; }
+
+@keyframes opc-in { from { opacity: 0; transform: translateY(40%); } to { opacity: 1; transform: none; } }
+@keyframes opc-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes opc-zoom-in { from { opacity: 0; transform: scale(0.82); } to { opacity: 1; transform: none; } }
+@keyframes opc-fade-out { from { opacity: 1; } to { opacity: 0; transform: translateY(10%); } }
+
+/* ---------- Aperçu de la page de paramétrage : chat, Discord, brief ---------- */
+
+#mock {
+	position: fixed;
+	inset: 0;
+	z-index: 40;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 24px;
+	box-sizing: border-box;
+	font: 400 14px -apple-system, "SF Pro Overlay", "Segoe UI", sans-serif;
+}
+
+.mock-chat {
+	width: 420px;
+	max-width: 100%;
+	padding: 14px 16px;
+	border-radius: 14px;
+	background: #18181B;
+	color: #EFEFF1;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+.mock-chat .line { line-height: 1.45; word-break: break-word; }
+.mock-chat .who { font-weight: 700; margin-right: 4px; }
+.mock-chat .caption { font-size: 12px; color: #ADADB8; margin-top: 4px; }
+.mock-chat .caption:first-child { margin-top: 0; }
+
+.mock-discord {
+	width: 560px;
+	max-width: 100%;
+	padding: 16px;
+	border-radius: 12px;
+	background: #313338;
+	color: #DBDEE1;
+	font-family: "gg sans", -apple-system, "Segoe UI", sans-serif;
+	box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+.mock-discord .msg { display: flex; gap: 14px; }
+.mock-discord .avatar { width: 40px; height: 40px; border-radius: 50%; background: #5865F2; flex: none; }
+.mock-discord .main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.mock-discord .head { display: flex; align-items: center; gap: 6px; }
+.mock-discord .user { font-weight: 600; color: #F2F3F5; }
+.mock-discord .app { font-size: 10px; font-weight: 600; padding: 1px 4px; border-radius: 3px; background: #5865F2; color: #fff; }
+.mock-discord .time { font-size: 12px; color: #949BA4; }
+.mock-discord .content { line-height: 1.4; white-space: pre-wrap; }
+.mock-discord .embed {
+	max-width: 100%;
+	box-sizing: border-box;
+	border-left: 4px solid var(--embed, #0A84FF);
+	border-radius: 4px;
+	background: #2B2D31;
+	padding: 10px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+.mock-discord .embed-top { display: flex; gap: 14px; }
+.mock-discord .embed-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.mock-discord .embed-title { font-weight: 600; color: #F2F3F5; font-size: 15px; }
+.mock-discord .embed-title.link { color: #00A8FC; }
+.mock-discord .embed-desc { font-size: 14px; line-height: 1.4; white-space: pre-wrap; }
+.mock-discord .fields { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+.mock-discord .field { min-width: 0; }
+.mock-discord .field.block { flex-basis: 100%; }
+.mock-discord .field-name { font-size: 13px; font-weight: 600; color: #F2F3F5; margin-bottom: 2px; }
+.mock-discord .field-value { font-size: 14px; line-height: 1.45; white-space: pre-wrap; }
+.mock-discord .thumb { width: 72px; height: 72px; border-radius: 6px; object-fit: contain; flex: none; background: #1E1F22; }
+.mock-discord .image { width: 100%; max-height: 220px; object-fit: cover; border-radius: 4px; }
+.mock-discord .footer { font-size: 12px; color: #949BA4; }
+.mock-discord .note { margin-top: 10px; font-size: 12px; color: #949BA4; }
+
+.mock-brief {
+	width: 380px;
+	max-width: 100%;
+	padding: 14px;
+	border-radius: 16px;
+	background: #000000;
+	color: #FFFFFF;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+	max-height: 100%;
+	overflow: auto;
+	box-sizing: border-box;
+}
+.mock-brief .group { background: #1C1C1E; border-radius: 12px; overflow: hidden; }
+.mock-brief .group-title { padding: 11px 14px; font-weight: 600; font-size: 15px; display: flex; }
+.mock-brief .group-title span { margin-left: auto; font-weight: 400; font-size: 13px; color: #8E8E93; }
+.mock-brief .row { margin-left: 14px; padding: 10px 14px 10px 0; border-top: 0.5px solid #38383A; font-size: 15px; line-height: 1.35; }
+.mock-brief .row small { display: block; margin-top: 2px; font-size: 13px; color: #8E8E93; }
+.mock-brief .empty { padding: 10px 14px; font-size: 13px; color: #8E8E93; }
+
+#previewToast {
+	position: fixed;
+	left: 50%;
+	bottom: 16px;
+	z-index: 60;
+	transform: translateX(-50%);
+	padding: 9px 16px;
+	border-radius: 999px;
+	background: rgba(28, 28, 30, 0.92);
+	color: #fff;
+	font: 600 13px -apple-system, "SF Pro Overlay", "Segoe UI", sans-serif;
+	opacity: 0;
+	transition: opacity .2s;
+	pointer-events: none;
+	white-space: nowrap;
+}
+#previewToast.on { opacity: 1; }
+#previewToast[data-status="ok"] { color: #30d158; }
+#previewToast[data-status="error"] { color: #ff6961; }

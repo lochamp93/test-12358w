@@ -176,6 +176,15 @@ function LoadJSON(settingsJson) {
 								inputElement.autocomplete = 'off';
 							}
 							break;
+						case 'textarea':
+							// Texte sur plusieurs lignes (ex. brief collé) : la valeur garde ses retours à la ligne.
+							// "rows" : hauteur en lignes (6 par défaut)
+							inputElement = document.createElement('textarea');
+							inputElement.id = setting.id;
+							inputElement.rows = Number(setting.rows) || 6;
+							inputElement.spellcheck = false;
+							inputElement.value = settingsMap.has(setting.id) ? settingsMap.get(setting.id) : (setting.defaultValue || '');
+							break;
 						case 'password':
 							inputElement = document.createElement('input');
 							inputElement.type = 'password';
@@ -372,7 +381,7 @@ function LoadJSON(settingsJson) {
 						inputElement.style.flex = '0 0 auto';
 					}
 					// "placeholder" : texte gris affiché quand le champ est vide
-					if (setting.placeholder && inputElement && inputElement.tagName === 'INPUT') inputElement.placeholder = setting.placeholder;
+					if (setting.placeholder && inputElement && (inputElement.tagName === 'INPUT' || inputElement.tagName === 'TEXTAREA')) inputElement.placeholder = setting.placeholder;
 
 					// Enregistrer la valeur par défaut
 					if (!settingsMap.has(setting.id))
@@ -397,6 +406,7 @@ function LoadJSON(settingsJson) {
 					if (extraElement) settingItemContent.appendChild(extraElement);
 					if (setting.type === 'actions') settingItem.classList.add('setting-item-actions');
 					if (setting.type === 'segmented') settingItem.classList.add('setting-item-segmented');
+					if (setting.type === 'textarea') settingItem.classList.add('setting-item-textarea');
 					if (setting.copyable) settingItem.classList.add('setting-item-copy');
 					// "sub": true : ligne rattachée à la précédente (règles sous une alerte), même alignement
 					if (setting.sub) settingItem.classList.add('setting-item-sub');
@@ -1056,6 +1066,8 @@ function MakeActionButtons(setting) {
 		btn.setAttribute('aria-label', b.title || b.icon || '');
 		btn.addEventListener('click', (e) => {
 			e.stopPropagation();
+			// "copyFile": "fichier.txt" : copie le contenu du fichier (chemin relatif à settings.json)
+			if (b.copyFile) { CopyFileText(btn, b.copyFile, b.copiedText); return; }
 			if (b.confirm && !ConfirmClick(btn)) return;
 			if (b.popup) OpenPopup(b.popup, b.popupTitle || setting.labelTemplate || setting.label);
 			if (b.callFunction) CallPreview(b.callFunction);
@@ -1063,6 +1075,23 @@ function MakeActionButtons(setting) {
 		div.appendChild(btn);
 	});
 	return div;
+}
+
+// Copie le texte d'un fichier du widget (bouton d'action avec "copyFile"), coche pendant 1,5 s
+async function CopyFileText(btn, file, copiedText) {
+	try {
+		const url = new URL(file, new URL(settingsJson, location.href)).href;
+		const response = await fetch(url, { cache: 'no-cache' });
+		if (!response.ok) throw new Error('HTTP ' + response.status);
+		await navigator.clipboard.writeText((await response.text()).trim());
+		const icon = btn.dataset.icon;
+		btn.innerHTML = ACTION_ICONS.check;
+		btn.classList.add('copied');
+		setTimeout(() => { btn.innerHTML = ACTION_ICONS[icon] || ''; btn.classList.remove('copied'); }, 1500);
+		if (copiedText) ShowSettingsToast(copiedText);
+	} catch (e) {
+		ShowSettingsToast('Copie impossible : ouvre le fichier ' + file + ' du widget.');
+	}
 }
 
 // Les icônes viennent de -common/utils/icons.js. Si la page (ancienne version en cache)
