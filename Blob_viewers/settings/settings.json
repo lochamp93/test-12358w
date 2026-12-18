@@ -1238,6 +1238,24 @@
 			"group": "Options des styles"
 		},
 		{
+			"id": "blobSize",
+			"label": "Taille des personnages (px)",
+			"type": "number",
+			"defaultValue": 48,
+			"min": 16,
+			"max": 200,
+			"description": "Hauteur d'un blob sur une source de 1920 × 1080",
+			"group": "Apparence"
+		},
+		{
+			"id": "sizeVariation",
+			"label": "Variation de taille",
+			"type": "checkbox",
+			"defaultValue": true,
+			"description": "Les blobs n'ont pas tous exactement la même taille",
+			"group": "Apparence"
+		},
+		{
 			"id": "colorSource",
 			"label": "Couleur principale",
 			"type": "select",
@@ -1528,22 +1546,6 @@
 			"type": "checkbox",
 			"defaultValue": true,
 			"popup": "motifs",
-			"group": "Apparence"
-		},
-		{
-			"id": "blobSize",
-			"label": "Taille des blobs (px)",
-			"type": "number",
-			"defaultValue": 64,
-			"min": 20,
-			"max": 200,
-			"group": "Apparence"
-		},
-		{
-			"id": "sizeVariation",
-			"label": "Variation de taille",
-			"type": "checkbox",
-			"defaultValue": true,
 			"group": "Apparence"
 		},
 		{

@@ -99,11 +99,14 @@ const flakes = Array.from({ length: 60 }, () => ({ x: R(), y: R(), s: 1 + R() * 
 let quake = 0, party = 0, partyMax = 0;
 
 function Resize() {
-	const dpr = window.devicePixelRatio || 1;
-	W = window.innerWidth || 1920; H = window.innerHeight || 1080;
-	canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
-	canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
-	x.setTransform(dpr, 0, 0, dpr, 0, 0);
+	const dpr = window.devicePixelRatio || 1, iw = window.innerWidth || 1920, ih = window.innerHeight || 1080;
+	// Aperçu de la page de paramétrage : la scène est calculée comme une source de 1920 px de large,
+	// puis réduite au cadre, pour que les tailles soient les mêmes qu'en live dans OBS
+	const vs = ws && ws.demo ? iw / 1920 : 1;
+	W = iw / vs; H = ih / vs;
+	canvas.width = Math.round(iw * dpr); canvas.height = Math.round(ih * dpr);
+	canvas.style.width = iw + 'px'; canvas.style.height = ih + 'px';
+	x.setTransform(dpr * vs, 0, 0, dpr * vs, 0, 0);
 	UpdateGround();
 }
 function UpdateGround() {
