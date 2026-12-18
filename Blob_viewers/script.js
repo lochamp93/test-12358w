@@ -881,7 +881,9 @@ function OnReward(u, title) {
 		if (name && name === t) RunEffect(V[`reward${k}Effect`], V[`reward${k}Target`], V[`reward${k}Duration`], u);
 	}
 }
+const EFFECTS = ['saut', 'ola', 'seisme', 'disco', 'geant', 'arcenciel', 'relooking', 'catapulte'];
 function RunEffect(effect, target, duration, u) {
+	if (effect === 'aleatoire') effect = EFFECTS[Math.floor(R() * EFFECTS.length)];   // un effet tiré au hasard à chaque utilisation
 	let who = null;
 	if (u && PlatformOn(u) && !Ignored(u)) { who = FindBlob(u); if (!who && V.rewardSpawn) who = MakeBlob(u); }
 	if (who) Wake(who);

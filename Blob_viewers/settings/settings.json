@@ -2200,6 +2200,10 @@
 				{
 					"value": "catapulte",
 					"label": "Catapulte"
+				},
+				{
+					"value": "aleatoire",
+					"label": "Aléatoire (un effet au hasard)"
 				}
 			],
 			"indent": 1,
@@ -2252,7 +2256,8 @@
 							"geant",
 							"arcenciel",
 							"relooking",
-							"catapulte"
+							"catapulte",
+							"aleatoire"
 						]
 					}
 				]
@@ -2282,7 +2287,8 @@
 							"disco",
 							"geant",
 							"arcenciel",
-							"relooking"
+							"relooking",
+							"aleatoire"
 						]
 					}
 				]
@@ -2335,6 +2341,10 @@
 				{
 					"value": "catapulte",
 					"label": "Catapulte"
+				},
+				{
+					"value": "aleatoire",
+					"label": "Aléatoire (un effet au hasard)"
 				}
 			],
 			"indent": 1,
@@ -2387,7 +2397,8 @@
 							"geant",
 							"arcenciel",
 							"relooking",
-							"catapulte"
+							"catapulte",
+							"aleatoire"
 						]
 					}
 				]
@@ -2417,7 +2428,8 @@
 							"disco",
 							"geant",
 							"arcenciel",
-							"relooking"
+							"relooking",
+							"aleatoire"
 						]
 					}
 				]
@@ -2470,6 +2482,10 @@
 				{
 					"value": "catapulte",
 					"label": "Catapulte"
+				},
+				{
+					"value": "aleatoire",
+					"label": "Aléatoire (un effet au hasard)"
 				}
 			],
 			"indent": 1,
@@ -2522,7 +2538,8 @@
 							"geant",
 							"arcenciel",
 							"relooking",
-							"catapulte"
+							"catapulte",
+							"aleatoire"
 						]
 					}
 				]
@@ -2552,7 +2569,8 @@
 							"disco",
 							"geant",
 							"arcenciel",
-							"relooking"
+							"relooking",
+							"aleatoire"
 						]
 					}
 				]
@@ -2605,6 +2623,10 @@
 				{
 					"value": "catapulte",
 					"label": "Catapulte"
+				},
+				{
+					"value": "aleatoire",
+					"label": "Aléatoire (un effet au hasard)"
 				}
 			],
 			"indent": 1,
@@ -2657,7 +2679,8 @@
 							"geant",
 							"arcenciel",
 							"relooking",
-							"catapulte"
+							"catapulte",
+							"aleatoire"
 						]
 					}
 				]
@@ -2687,7 +2710,8 @@
 							"disco",
 							"geant",
 							"arcenciel",
-							"relooking"
+							"relooking",
+							"aleatoire"
 						]
 					}
 				]
