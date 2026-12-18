@@ -1,0 +1,2865 @@
+{
+	"title": "Blob viewers",
+	"design": "apple",
+	"showLogo": false,
+	"checkerPreview": true,
+	"livePreview": true,
+	"compactURL": true,
+	"demo": true,
+	"settings": [
+		{
+			"id": "address",
+			"label": "Adresse Streamer.bot",
+			"type": "text",
+			"defaultValue": "127.0.0.1",
+			"group": "Connexion"
+		},
+		{
+			"id": "port",
+			"label": "Port Streamer.bot",
+			"type": "number",
+			"defaultValue": 8080,
+			"min": 1,
+			"max": 65535,
+			"group": "Connexion"
+		},
+		{
+			"id": "showTwitch",
+			"label": "Twitch",
+			"type": "checkbox",
+			"defaultValue": true,
+			"description": "Messages et événements via Streamer.bot",
+			"group": "Plateformes"
+		},
+		{
+			"id": "showYouTube",
+			"label": "YouTube",
+			"type": "checkbox",
+			"defaultValue": true,
+			"description": "Messages via Streamer.bot",
+			"group": "Plateformes"
+		},
+		{
+			"id": "showKick",
+			"label": "Kick",
+			"type": "checkbox",
+			"defaultValue": false,
+			"description": "Connexion directe au chat Kick",
+			"group": "Plateformes"
+		},
+		{
+			"id": "kickUsername",
+			"label": "Pseudo Kick",
+			"type": "text",
+			"defaultValue": "",
+			"showIf": "showKick",
+			"placeholder": "Pseudo Kick",
+			"indent": 1,
+			"group": "Plateformes"
+		},
+		{
+			"id": "showTikTok",
+			"label": "TikTok",
+			"type": "checkbox",
+			"defaultValue": false,
+			"description": "Nécessite TikFinity ouvert sur l'ordinateur du live",
+			"group": "Plateformes"
+		},
+		{
+			"id": "stylePreviews",
+			"label": "Aperçu des styles",
+			"type": "actions",
+			"buttons": [
+				{
+					"icon": "eye",
+					"title": "Voir les aperçus",
+					"popup": "apercus",
+					"popupTitle": "Aperçu des styles"
+				}
+			],
+			"group": "Style"
+		},
+		{
+			"id": "styleSplit",
+			"label": "Répartition des styles",
+			"type": "select",
+			"defaultValue": "pseudo",
+			"description": "Comment chaque viewer reçoit son style",
+			"options": [
+				{
+					"value": "pseudo",
+					"label": "Selon le pseudo (parmi les styles cochés)"
+				},
+				{
+					"value": "plateforme",
+					"label": "Selon la plateforme"
+				},
+				{
+					"value": "role",
+					"label": "Selon le rôle"
+				}
+			],
+			"group": "Style"
+		},
+		{
+			"id": "styleStandard",
+			"label": "Standard",
+			"type": "checkbox",
+			"defaultValue": true,
+			"showIf": {
+				"id": "styleSplit",
+				"value": "pseudo"
+			},
+			"indent": 1,
+			"group": "Style"
+		},
+		{
+			"id": "stylePixel",
+			"label": "Pixel",
+			"type": "checkbox",
+			"defaultValue": false,
+			"showIf": {
+				"id": "styleSplit",
+				"value": "pseudo"
+			},
+			"indent": 1,
+			"group": "Style"
+		},
+		{
+			"id": "stylePhoto",
+			"label": "Photo de profil",
+			"type": "checkbox",
+			"defaultValue": false,
+			"showIf": {
+				"id": "styleSplit",
+				"value": "pseudo"
+			},
+			"indent": 1,
+			"group": "Style"
+		},
+		{
+			"id": "styleNeon",
+			"label": "Néon",
+			"type": "checkbox",
+			"defaultValue": false,
+			"showIf": {
+				"id": "styleSplit",
+				"value": "pseudo"
+			},
+			"indent": 1,
+			"group": "Style"
+		},
+		{
+			"id": "styleBonbon",
+			"label": "Bonbon",
+			"type": "checkbox",
+			"defaultValue": false,
+			"showIf": {
+				"id": "styleSplit",
+				"value": "pseudo"
+			},
+			"indent": 1,
+			"group": "Style"
+		},
+		{
+			"id": "styleCrayon",
+			"label": "Crayon",
+			"type": "checkbox",
+			"defaultValue": false,
+			"showIf": {
+				"id": "styleSplit",
+				"value": "pseudo"
+			},
+			"indent": 1,
+			"group": "Style"
+		},
+		{
+			"id": "styleAquarelle",
+			"label": "Aquarelle",
+			"type": "checkbox",
+			"defaultValue": false,
+			"showIf": {
+				"id": "styleSplit",
+				"value": "pseudo"
+			},
+			"indent": 1,
+			"group": "Style"
+		},
+		{
+			"id": "stylePierre",
+			"label": "Pierre précieuse",
+			"type": "checkbox",
+			"defaultValue": false,
+			"showIf": {
+				"id": "styleSplit",
+				"value": "pseudo"
+			},
+			"indent": 1,
+			"group": "Style"
+		},
+		{
+			"id": "styleDisco",
+			"label": "Disco",
+			"type": "checkbox",
+			"defaultValue": false,
+			"showIf": {
+				"id": "styleSplit",
+				"value": "pseudo"
+			},
+			"indent": 1,
+			"group": "Style"
+		},
+		{
+			"id": "styleSaison",
+			"label": "Saisonnier",
+			"type": "checkbox",
+			"defaultValue": false,
+			"showIf": {
+				"id": "styleSplit",
+				"value": "pseudo"
+			},
+			"indent": 1,
+			"group": "Style"
+		},
+		{
+			"id": "styleSquelette",
+			"label": "Squelette",
+			"type": "checkbox",
+			"defaultValue": false,
+			"showIf": {
+				"id": "styleSplit",
+				"value": "pseudo"
+			},
+			"indent": 1,
+			"group": "Style"
+		},
+		{
+			"id": "styleAstro",
+			"label": "Astro",
+			"type": "checkbox",
+			"defaultValue": false,
+			"showIf": {
+				"id": "styleSplit",
+				"value": "pseudo"
+			},
+			"indent": 1,
+			"group": "Style"
+		},
+		{
+			"id": "styleTwitchPlatform",
+			"label": "Style Twitch",
+			"type": "select",
+			"defaultValue": "standard",
+			"options": [
+				{
+					"value": "standard",
+					"label": "Standard"
+				},
+				{
+					"value": "pixel",
+					"label": "Pixel"
+				},
+				{
+					"value": "photo",
+					"label": "Photo de profil"
+				},
+				{
+					"value": "neon",
+					"label": "Néon"
+				},
+				{
+					"value": "bonbon",
+					"label": "Bonbon"
+				},
+				{
+					"value": "crayon",
+					"label": "Crayon"
+				},
+				{
+					"value": "aquarelle",
+					"label": "Aquarelle"
+				},
+				{
+					"value": "pierre",
+					"label": "Pierre précieuse"
+				},
+				{
+					"value": "disco",
+					"label": "Disco"
+				},
+				{
+					"value": "saison",
+					"label": "Saisonnier"
+				},
+				{
+					"value": "squelette",
+					"label": "Squelette"
+				},
+				{
+					"value": "astro",
+					"label": "Astro"
+				}
+			],
+			"showIf": {
+				"id": "styleSplit",
+				"value": "plateforme"
+			},
+			"indent": 1,
+			"group": "Style"
+		},
+		{
+			"id": "styleKickPlatform",
+			"label": "Style Kick",
+			"type": "select",
+			"defaultValue": "standard",
+			"options": [
+				{
+					"value": "standard",
+					"label": "Standard"
+				},
+				{
+					"value": "pixel",
+					"label": "Pixel"
+				},
+				{
+					"value": "photo",
+					"label": "Photo de profil"
+				},
+				{
+					"value": "neon",
+					"label": "Néon"
+				},
+				{
+					"value": "bonbon",
+					"label": "Bonbon"
+				},
+				{
+					"value": "crayon",
+					"label": "Crayon"
+				},
+				{
+					"value": "aquarelle",
+					"label": "Aquarelle"
+				},
+				{
+					"value": "pierre",
+					"label": "Pierre précieuse"
+				},
+				{
+					"value": "disco",
+					"label": "Disco"
+				},
+				{
+					"value": "saison",
+					"label": "Saisonnier"
+				},
+				{
+					"value": "squelette",
+					"label": "Squelette"
+				},
+				{
+					"value": "astro",
+					"label": "Astro"
+				}
+			],
+			"showIf": {
+				"id": "styleSplit",
+				"value": "plateforme"
+			},
+			"indent": 1,
+			"group": "Style"
+		},
+		{
+			"id": "styleYouTubePlatform",
+			"label": "Style YouTube",
+			"type": "select",
+			"defaultValue": "standard",
+			"options": [
+				{
+					"value": "standard",
+					"label": "Standard"
+				},
+				{
+					"value": "pixel",
+					"label": "Pixel"
+				},
+				{
+					"value": "photo",
+					"label": "Photo de profil"
+				},
+				{
+					"value": "neon",
+					"label": "Néon"
+				},
+				{
+					"value": "bonbon",
+					"label": "Bonbon"
+				},
+				{
+					"value": "crayon",
+					"label": "Crayon"
+				},
+				{
+					"value": "aquarelle",
+					"label": "Aquarelle"
+				},
+				{
+					"value": "pierre",
+					"label": "Pierre précieuse"
+				},
+				{
+					"value": "disco",
+					"label": "Disco"
+				},
+				{
+					"value": "saison",
+					"label": "Saisonnier"
+				},
+				{
+					"value": "squelette",
+					"label": "Squelette"
+				},
+				{
+					"value": "astro",
+					"label": "Astro"
+				}
+			],
+			"showIf": {
+				"id": "styleSplit",
+				"value": "plateforme"
+			},
+			"indent": 1,
+			"group": "Style"
+		},
+		{
+			"id": "styleTikTokPlatform",
+			"label": "Style TikTok",
+			"type": "select",
+			"defaultValue": "standard",
+			"options": [
+				{
+					"value": "standard",
+					"label": "Standard"
+				},
+				{
+					"value": "pixel",
+					"label": "Pixel"
+				},
+				{
+					"value": "photo",
+					"label": "Photo de profil"
+				},
+				{
+					"value": "neon",
+					"label": "Néon"
+				},
+				{
+					"value": "bonbon",
+					"label": "Bonbon"
+				},
+				{
+					"value": "crayon",
+					"label": "Crayon"
+				},
+				{
+					"value": "aquarelle",
+					"label": "Aquarelle"
+				},
+				{
+					"value": "pierre",
+					"label": "Pierre précieuse"
+				},
+				{
+					"value": "disco",
+					"label": "Disco"
+				},
+				{
+					"value": "saison",
+					"label": "Saisonnier"
+				},
+				{
+					"value": "squelette",
+					"label": "Squelette"
+				},
+				{
+					"value": "astro",
+					"label": "Astro"
+				}
+			],
+			"showIf": {
+				"id": "styleSplit",
+				"value": "plateforme"
+			},
+			"indent": 1,
+			"group": "Style"
+		},
+		{
+			"id": "styleViewerRole",
+			"label": "Style Viewers",
+			"type": "select",
+			"defaultValue": "standard",
+			"options": [
+				{
+					"value": "standard",
+					"label": "Standard"
+				},
+				{
+					"value": "pixel",
+					"label": "Pixel"
+				},
+				{
+					"value": "photo",
+					"label": "Photo de profil"
+				},
+				{
+					"value": "neon",
+					"label": "Néon"
+				},
+				{
+					"value": "bonbon",
+					"label": "Bonbon"
+				},
+				{
+					"value": "crayon",
+					"label": "Crayon"
+				},
+				{
+					"value": "aquarelle",
+					"label": "Aquarelle"
+				},
+				{
+					"value": "pierre",
+					"label": "Pierre précieuse"
+				},
+				{
+					"value": "disco",
+					"label": "Disco"
+				},
+				{
+					"value": "saison",
+					"label": "Saisonnier"
+				},
+				{
+					"value": "squelette",
+					"label": "Squelette"
+				},
+				{
+					"value": "astro",
+					"label": "Astro"
+				}
+			],
+			"showIf": {
+				"id": "styleSplit",
+				"value": "role"
+			},
+			"indent": 1,
+			"group": "Style"
+		},
+		{
+			"id": "styleSubRole",
+			"label": "Style Abonnés",
+			"type": "select",
+			"defaultValue": "standard",
+			"options": [
+				{
+					"value": "standard",
+					"label": "Standard"
+				},
+				{
+					"value": "pixel",
+					"label": "Pixel"
+				},
+				{
+					"value": "photo",
+					"label": "Photo de profil"
+				},
+				{
+					"value": "neon",
+					"label": "Néon"
+				},
+				{
+					"value": "bonbon",
+					"label": "Bonbon"
+				},
+				{
+					"value": "crayon",
+					"label": "Crayon"
+				},
+				{
+					"value": "aquarelle",
+					"label": "Aquarelle"
+				},
+				{
+					"value": "pierre",
+					"label": "Pierre précieuse"
+				},
+				{
+					"value": "disco",
+					"label": "Disco"
+				},
+				{
+					"value": "saison",
+					"label": "Saisonnier"
+				},
+				{
+					"value": "squelette",
+					"label": "Squelette"
+				},
+				{
+					"value": "astro",
+					"label": "Astro"
+				}
+			],
+			"showIf": {
+				"id": "styleSplit",
+				"value": "role"
+			},
+			"indent": 1,
+			"group": "Style"
+		},
+		{
+			"id": "styleVipRole",
+			"label": "Style VIP",
+			"type": "select",
+			"defaultValue": "standard",
+			"options": [
+				{
+					"value": "standard",
+					"label": "Standard"
+				},
+				{
+					"value": "pixel",
+					"label": "Pixel"
+				},
+				{
+					"value": "photo",
+					"label": "Photo de profil"
+				},
+				{
+					"value": "neon",
+					"label": "Néon"
+				},
+				{
+					"value": "bonbon",
+					"label": "Bonbon"
+				},
+				{
+					"value": "crayon",
+					"label": "Crayon"
+				},
+				{
+					"value": "aquarelle",
+					"label": "Aquarelle"
+				},
+				{
+					"value": "pierre",
+					"label": "Pierre précieuse"
+				},
+				{
+					"value": "disco",
+					"label": "Disco"
+				},
+				{
+					"value": "saison",
+					"label": "Saisonnier"
+				},
+				{
+					"value": "squelette",
+					"label": "Squelette"
+				},
+				{
+					"value": "astro",
+					"label": "Astro"
+				}
+			],
+			"showIf": {
+				"id": "styleSplit",
+				"value": "role"
+			},
+			"indent": 1,
+			"group": "Style"
+		},
+		{
+			"id": "styleModRole",
+			"label": "Style Modos",
+			"type": "select",
+			"defaultValue": "standard",
+			"options": [
+				{
+					"value": "standard",
+					"label": "Standard"
+				},
+				{
+					"value": "pixel",
+					"label": "Pixel"
+				},
+				{
+					"value": "photo",
+					"label": "Photo de profil"
+				},
+				{
+					"value": "neon",
+					"label": "Néon"
+				},
+				{
+					"value": "bonbon",
+					"label": "Bonbon"
+				},
+				{
+					"value": "crayon",
+					"label": "Crayon"
+				},
+				{
+					"value": "aquarelle",
+					"label": "Aquarelle"
+				},
+				{
+					"value": "pierre",
+					"label": "Pierre précieuse"
+				},
+				{
+					"value": "disco",
+					"label": "Disco"
+				},
+				{
+					"value": "saison",
+					"label": "Saisonnier"
+				},
+				{
+					"value": "squelette",
+					"label": "Squelette"
+				},
+				{
+					"value": "astro",
+					"label": "Astro"
+				}
+			],
+			"showIf": {
+				"id": "styleSplit",
+				"value": "role"
+			},
+			"indent": 1,
+			"group": "Style"
+		},
+		{
+			"id": "styleStreamerRole",
+			"label": "Style Streameuse",
+			"type": "select",
+			"defaultValue": "standard",
+			"options": [
+				{
+					"value": "standard",
+					"label": "Standard"
+				},
+				{
+					"value": "pixel",
+					"label": "Pixel"
+				},
+				{
+					"value": "photo",
+					"label": "Photo de profil"
+				},
+				{
+					"value": "neon",
+					"label": "Néon"
+				},
+				{
+					"value": "bonbon",
+					"label": "Bonbon"
+				},
+				{
+					"value": "crayon",
+					"label": "Crayon"
+				},
+				{
+					"value": "aquarelle",
+					"label": "Aquarelle"
+				},
+				{
+					"value": "pierre",
+					"label": "Pierre précieuse"
+				},
+				{
+					"value": "disco",
+					"label": "Disco"
+				},
+				{
+					"value": "saison",
+					"label": "Saisonnier"
+				},
+				{
+					"value": "squelette",
+					"label": "Squelette"
+				},
+				{
+					"value": "astro",
+					"label": "Astro"
+				}
+			],
+			"showIf": {
+				"id": "styleSplit",
+				"value": "role"
+			},
+			"indent": 1,
+			"group": "Style"
+		},
+		{
+			"id": "halloweenAuto",
+			"label": "Squelettes à Halloween",
+			"type": "checkbox",
+			"defaultValue": false,
+			"description": "Du 25 octobre au 2 novembre, tous les blobs passent en Squelette",
+			"group": "Style"
+		},
+		{
+			"id": "preview_standard",
+			"label": "Standard",
+			"type": "info",
+			"popup": "apercus",
+			"group": "Style",
+			"description": "<img src=\"../../../Blob_viewers/previews/apercu-standard.png\" alt=\"Aperçu du style Standard\" style=\"width:100%;border-radius:10px;margin-top:6px;display:block\">"
+		},
+		{
+			"id": "preview_pixel",
+			"label": "Pixel",
+			"type": "info",
+			"popup": "apercus",
+			"group": "Style",
+			"description": "<img src=\"../../../Blob_viewers/previews/apercu-pixel.png\" alt=\"Aperçu du style Pixel\" style=\"width:100%;border-radius:10px;margin-top:6px;display:block\">"
+		},
+		{
+			"id": "preview_photo",
+			"label": "Photo de profil",
+			"type": "info",
+			"popup": "apercus",
+			"group": "Style",
+			"description": "<img src=\"../../../Blob_viewers/previews/apercu-photo.png\" alt=\"Aperçu du style Photo de profil\" style=\"width:100%;border-radius:10px;margin-top:6px;display:block\">"
+		},
+		{
+			"id": "preview_neon",
+			"label": "Néon",
+			"type": "info",
+			"popup": "apercus",
+			"group": "Style",
+			"description": "<img src=\"../../../Blob_viewers/previews/apercu-neon.png\" alt=\"Aperçu du style Néon\" style=\"width:100%;border-radius:10px;margin-top:6px;display:block\">"
+		},
+		{
+			"id": "preview_bonbon",
+			"label": "Bonbon",
+			"type": "info",
+			"popup": "apercus",
+			"group": "Style",
+			"description": "<img src=\"../../../Blob_viewers/previews/apercu-bonbon.png\" alt=\"Aperçu du style Bonbon\" style=\"width:100%;border-radius:10px;margin-top:6px;display:block\">"
+		},
+		{
+			"id": "preview_crayon",
+			"label": "Crayon",
+			"type": "info",
+			"popup": "apercus",
+			"group": "Style",
+			"description": "<img src=\"../../../Blob_viewers/previews/apercu-crayon.png\" alt=\"Aperçu du style Crayon\" style=\"width:100%;border-radius:10px;margin-top:6px;display:block\">"
+		},
+		{
+			"id": "preview_aquarelle",
+			"label": "Aquarelle",
+			"type": "info",
+			"popup": "apercus",
+			"group": "Style",
+			"description": "<img src=\"../../../Blob_viewers/previews/apercu-aquarelle.png\" alt=\"Aperçu du style Aquarelle\" style=\"width:100%;border-radius:10px;margin-top:6px;display:block\">"
+		},
+		{
+			"id": "preview_pierre",
+			"label": "Pierre précieuse",
+			"type": "info",
+			"popup": "apercus",
+			"group": "Style",
+			"description": "<img src=\"../../../Blob_viewers/previews/apercu-pierre.png\" alt=\"Aperçu du style Pierre précieuse\" style=\"width:100%;border-radius:10px;margin-top:6px;display:block\">"
+		},
+		{
+			"id": "preview_disco",
+			"label": "Disco",
+			"type": "info",
+			"popup": "apercus",
+			"group": "Style",
+			"description": "<img src=\"../../../Blob_viewers/previews/apercu-disco.png\" alt=\"Aperçu du style Disco\" style=\"width:100%;border-radius:10px;margin-top:6px;display:block\">"
+		},
+		{
+			"id": "preview_saison",
+			"label": "Saisonnier",
+			"type": "info",
+			"popup": "apercus",
+			"group": "Style",
+			"description": "<img src=\"../../../Blob_viewers/previews/apercu-saison.png\" alt=\"Aperçu du style Saisonnier\" style=\"width:100%;border-radius:10px;margin-top:6px;display:block\">"
+		},
+		{
+			"id": "preview_squelette",
+			"label": "Squelette",
+			"type": "info",
+			"popup": "apercus",
+			"group": "Style",
+			"description": "<img src=\"../../../Blob_viewers/previews/apercu-squelette.png\" alt=\"Aperçu du style Squelette\" style=\"width:100%;border-radius:10px;margin-top:6px;display:block\">"
+		},
+		{
+			"id": "preview_astro",
+			"label": "Astro",
+			"type": "info",
+			"popup": "apercus",
+			"group": "Style",
+			"description": "<img src=\"../../../Blob_viewers/previews/apercu-astro.png\" alt=\"Aperçu du style Astro\" style=\"width:100%;border-radius:10px;margin-top:6px;display:block\">"
+		},
+		{
+			"id": "pixelSize",
+			"label": "Taille des pixels",
+			"type": "number",
+			"defaultValue": 4,
+			"min": 2,
+			"max": 8,
+			"showIf": {
+				"any": [
+					{
+						"id": "styleSplit",
+						"notValue": "pseudo"
+					},
+					{
+						"id": "stylePixel"
+					}
+				]
+			},
+			"description": "Style Pixel",
+			"group": "Options des styles"
+		},
+		{
+			"id": "photoFace",
+			"label": "Visage sur la photo",
+			"type": "checkbox",
+			"defaultValue": false,
+			"showIf": {
+				"any": [
+					{
+						"id": "styleSplit",
+						"notValue": "pseudo"
+					},
+					{
+						"id": "stylePhoto"
+					}
+				]
+			},
+			"description": "Style Photo de profil",
+			"group": "Options des styles"
+		},
+		{
+			"id": "aquaVariant",
+			"label": "Variante aquarelle",
+			"type": "select",
+			"defaultValue": "mix",
+			"showIf": {
+				"any": [
+					{
+						"id": "styleSplit",
+						"notValue": "pseudo"
+					},
+					{
+						"id": "styleAquarelle"
+					}
+				]
+			},
+			"options": [
+				{
+					"value": "couches",
+					"label": "Couches"
+				},
+				{
+					"value": "depot",
+					"label": "Dépôt"
+				},
+				{
+					"value": "mix",
+					"label": "Les deux"
+				}
+			],
+			"group": "Options des styles"
+		},
+		{
+			"id": "gemCuts",
+			"label": "Tailles de pierre",
+			"type": "actions",
+			"showIf": {
+				"any": [
+					{
+						"id": "styleSplit",
+						"notValue": "pseudo"
+					},
+					{
+						"id": "stylePierre"
+					}
+				]
+			},
+			"buttons": [
+				{
+					"icon": "gearshape",
+					"title": "Choisir les tailles",
+					"popup": "tailles",
+					"popupTitle": "Tailles de pierre autorisées"
+				}
+			],
+			"group": "Options des styles"
+		},
+		{
+			"id": "gemPoire",
+			"label": "Poire",
+			"type": "checkbox",
+			"defaultValue": true,
+			"popup": "tailles",
+			"group": "Options des styles"
+		},
+		{
+			"id": "gemEmeraude",
+			"label": "Émeraude",
+			"type": "checkbox",
+			"defaultValue": true,
+			"popup": "tailles",
+			"group": "Options des styles"
+		},
+		{
+			"id": "gemCoeur",
+			"label": "Cœur",
+			"type": "checkbox",
+			"defaultValue": true,
+			"popup": "tailles",
+			"group": "Options des styles"
+		},
+		{
+			"id": "gemOvale",
+			"label": "Ovale",
+			"type": "checkbox",
+			"defaultValue": true,
+			"popup": "tailles",
+			"group": "Options des styles"
+		},
+		{
+			"id": "discoShapes",
+			"label": "Formes disco",
+			"type": "actions",
+			"showIf": {
+				"any": [
+					{
+						"id": "styleSplit",
+						"notValue": "pseudo"
+					},
+					{
+						"id": "styleDisco"
+					}
+				]
+			},
+			"buttons": [
+				{
+					"icon": "gearshape",
+					"title": "Choisir les formes",
+					"popup": "formesDisco",
+					"popupTitle": "Formes disco autorisées"
+				}
+			],
+			"group": "Options des styles"
+		},
+		{
+			"id": "discoRond",
+			"label": "Rond",
+			"type": "checkbox",
+			"defaultValue": true,
+			"popup": "formesDisco",
+			"group": "Options des styles"
+		},
+		{
+			"id": "discoCoeur",
+			"label": "Cœur",
+			"type": "checkbox",
+			"defaultValue": true,
+			"popup": "formesDisco",
+			"group": "Options des styles"
+		},
+		{
+			"id": "discoEtoile",
+			"label": "Étoile",
+			"type": "checkbox",
+			"defaultValue": true,
+			"popup": "formesDisco",
+			"group": "Options des styles"
+		},
+		{
+			"id": "discoCube",
+			"label": "Cube",
+			"type": "checkbox",
+			"defaultValue": true,
+			"popup": "formesDisco",
+			"group": "Options des styles"
+		},
+		{
+			"id": "discoSpots",
+			"label": "Reflets disco",
+			"type": "checkbox",
+			"defaultValue": true,
+			"showIf": {
+				"any": [
+					{
+						"id": "styleSplit",
+						"notValue": "pseudo"
+					},
+					{
+						"id": "styleDisco"
+					}
+				]
+			},
+			"group": "Options des styles"
+		},
+		{
+			"id": "discoIntensity",
+			"label": "Intensité des reflets",
+			"type": "number",
+			"defaultValue": 50,
+			"min": 0,
+			"max": 100,
+			"showIf": "discoSpots",
+			"indent": 1,
+			"group": "Options des styles"
+		},
+		{
+			"id": "skeletonVariants",
+			"label": "Variantes squelette",
+			"type": "actions",
+			"showIf": {
+				"any": [
+					{
+						"any": [
+							{
+								"id": "styleSplit",
+								"notValue": "pseudo"
+							},
+							{
+								"id": "styleSquelette"
+							}
+						]
+					},
+					{
+						"id": "halloweenAuto"
+					}
+				]
+			},
+			"buttons": [
+				{
+					"icon": "gearshape",
+					"title": "Choisir les variantes",
+					"popup": "squelettes",
+					"popupTitle": "Variantes squelette autorisées"
+				}
+			],
+			"group": "Options des styles"
+		},
+		{
+			"id": "skelCrane",
+			"label": "Crâne",
+			"type": "checkbox",
+			"defaultValue": true,
+			"popup": "squelettes",
+			"group": "Options des styles"
+		},
+		{
+			"id": "skelRadio",
+			"label": "Radiographie",
+			"type": "checkbox",
+			"defaultValue": true,
+			"popup": "squelettes",
+			"group": "Options des styles"
+		},
+		{
+			"id": "skelFleuri",
+			"label": "Crâne fleuri",
+			"type": "checkbox",
+			"defaultValue": true,
+			"popup": "squelettes",
+			"group": "Options des styles"
+		},
+		{
+			"id": "season",
+			"label": "Saison",
+			"type": "select",
+			"defaultValue": "auto",
+			"showIf": {
+				"any": [
+					{
+						"id": "styleSplit",
+						"notValue": "pseudo"
+					},
+					{
+						"id": "styleSaison"
+					}
+				]
+			},
+			"options": [
+				{
+					"value": "auto",
+					"label": "Automatique (selon la date)"
+				},
+				{
+					"value": "hiver",
+					"label": "Hiver"
+				},
+				{
+					"value": "halloween",
+					"label": "Halloween"
+				},
+				{
+					"value": "printemps",
+					"label": "Printemps"
+				},
+				{
+					"value": "ete",
+					"label": "Été"
+				}
+			],
+			"group": "Options des styles"
+		},
+		{
+			"id": "weather",
+			"label": "Effet météo",
+			"type": "checkbox",
+			"defaultValue": true,
+			"showIf": {
+				"any": [
+					{
+						"id": "styleSplit",
+						"notValue": "pseudo"
+					},
+					{
+						"id": "styleSaison"
+					}
+				]
+			},
+			"description": "Neige, feuilles ou pétales",
+			"group": "Options des styles"
+		},
+		{
+			"id": "colorSource",
+			"label": "Couleur principale",
+			"type": "select",
+			"defaultValue": "pseudo",
+			"options": [
+				{
+					"value": "pseudo",
+					"label": "Couleur du pseudo"
+				},
+				{
+					"value": "palette",
+					"label": "Palette"
+				},
+				{
+					"value": "unique",
+					"label": "Couleur unique"
+				}
+			],
+			"group": "Apparence"
+		},
+		{
+			"id": "palette",
+			"label": "Palette",
+			"type": "select",
+			"defaultValue": "pastel",
+			"showIf": {
+				"id": "colorSource",
+				"value": [
+					"pseudo",
+					"palette"
+				]
+			},
+			"description": "Utilisée aussi quand le pseudo n'a pas de couleur (YouTube, TikTok)",
+			"options": [
+				{
+					"value": "pastel",
+					"label": "Pastel"
+				},
+				{
+					"value": "vif",
+					"label": "Vif"
+				},
+				{
+					"value": "perso",
+					"label": "Personnalisée"
+				}
+			],
+			"group": "Apparence"
+		},
+		{
+			"id": "customColors",
+			"label": "Couleurs personnalisées",
+			"type": "text",
+			"defaultValue": "#F27BA0,#7FC8F5,#9BD66B,#F5C35B,#B59BF0",
+			"showIf": {
+				"id": "palette",
+				"value": "perso"
+			},
+			"indent": 1,
+			"description": "Codes hexadécimaux séparés par des virgules",
+			"group": "Apparence"
+		},
+		{
+			"id": "uniqueColor",
+			"label": "Couleur unique",
+			"type": "color",
+			"defaultValue": "#f27ba0",
+			"showIf": {
+				"id": "colorSource",
+				"value": "unique"
+			},
+			"group": "Apparence"
+		},
+		{
+			"id": "softenColors",
+			"label": "Adoucir les couleurs",
+			"type": "checkbox",
+			"defaultValue": true,
+			"showIf": {
+				"id": "colorSource",
+				"value": "pseudo"
+			},
+			"description": "Ramène les pseudos trop sombres ou fluo vers des tons gelée",
+			"group": "Apparence"
+		},
+		{
+			"id": "secondColor",
+			"label": "2e couleur",
+			"type": "select",
+			"defaultValue": "analogue",
+			"options": [
+				{
+					"value": "ton",
+					"label": "Ton sur ton"
+				},
+				{
+					"value": "analogue",
+					"label": "Analogue"
+				},
+				{
+					"value": "complementaire",
+					"label": "Complémentaire"
+				},
+				{
+					"value": "fixe",
+					"label": "Fixe"
+				}
+			],
+			"group": "Apparence"
+		},
+		{
+			"id": "secondFixed",
+			"label": "Couleur fixe",
+			"type": "color",
+			"defaultValue": "#ffffff",
+			"showIf": {
+				"id": "secondColor",
+				"value": "fixe"
+			},
+			"indent": 1,
+			"group": "Apparence"
+		},
+		{
+			"id": "shapesChoice",
+			"label": "Formes autorisées",
+			"type": "actions",
+			"buttons": [
+				{
+					"icon": "gearshape",
+					"title": "Choisir les formes",
+					"popup": "formes",
+					"popupTitle": "Formes autorisées"
+				}
+			],
+			"group": "Apparence"
+		},
+		{
+			"id": "shapeRond",
+			"label": "Rond",
+			"type": "checkbox",
+			"defaultValue": true,
+			"popup": "formes",
+			"group": "Apparence"
+		},
+		{
+			"id": "shapeGoutte",
+			"label": "Goutte",
+			"type": "checkbox",
+			"defaultValue": true,
+			"popup": "formes",
+			"group": "Apparence"
+		},
+		{
+			"id": "shapeOnigiri",
+			"label": "Onigiri",
+			"type": "checkbox",
+			"defaultValue": true,
+			"popup": "formes",
+			"group": "Apparence"
+		},
+		{
+			"id": "shapeEtoile",
+			"label": "Étoile molle",
+			"type": "checkbox",
+			"defaultValue": true,
+			"popup": "formes",
+			"group": "Apparence"
+		},
+		{
+			"id": "shapeCube",
+			"label": "Cube de gelée",
+			"type": "checkbox",
+			"defaultValue": true,
+			"popup": "formes",
+			"group": "Apparence"
+		},
+		{
+			"id": "shapeMochi",
+			"label": "Mochi",
+			"type": "checkbox",
+			"defaultValue": true,
+			"popup": "formes",
+			"group": "Apparence"
+		},
+		{
+			"id": "shapePoire",
+			"label": "Poire",
+			"type": "checkbox",
+			"defaultValue": true,
+			"popup": "formes",
+			"group": "Apparence"
+		},
+		{
+			"id": "headsChoice",
+			"label": "Têtes autorisées",
+			"type": "actions",
+			"buttons": [
+				{
+					"icon": "gearshape",
+					"title": "Choisir les têtes",
+					"popup": "tetes",
+					"popupTitle": "Têtes autorisées"
+				}
+			],
+			"group": "Apparence"
+		},
+		{
+			"id": "headAucune",
+			"label": "Rien",
+			"type": "checkbox",
+			"defaultValue": true,
+			"popup": "tetes",
+			"group": "Apparence"
+		},
+		{
+			"id": "headChat",
+			"label": "Oreilles de chat",
+			"type": "checkbox",
+			"defaultValue": true,
+			"popup": "tetes",
+			"group": "Apparence"
+		},
+		{
+			"id": "headLapin",
+			"label": "Oreilles de lapin",
+			"type": "checkbox",
+			"defaultValue": true,
+			"popup": "tetes",
+			"group": "Apparence"
+		},
+		{
+			"id": "headAntenne",
+			"label": "Antenne",
+			"type": "checkbox",
+			"defaultValue": true,
+			"popup": "tetes",
+			"group": "Apparence"
+		},
+		{
+			"id": "headPousse",
+			"label": "Pousse",
+			"type": "checkbox",
+			"defaultValue": true,
+			"popup": "tetes",
+			"group": "Apparence"
+		},
+		{
+			"id": "headCornes",
+			"label": "Cornes",
+			"type": "checkbox",
+			"defaultValue": true,
+			"popup": "tetes",
+			"group": "Apparence"
+		},
+		{
+			"id": "patternsChoice",
+			"label": "Motifs autorisés",
+			"type": "actions",
+			"buttons": [
+				{
+					"icon": "gearshape",
+					"title": "Choisir les motifs",
+					"popup": "motifs",
+					"popupTitle": "Motifs autorisés"
+				}
+			],
+			"group": "Apparence"
+		},
+		{
+			"id": "patternVentre",
+			"label": "Ventre",
+			"type": "checkbox",
+			"defaultValue": true,
+			"popup": "motifs",
+			"group": "Apparence"
+		},
+		{
+			"id": "patternBas",
+			"label": "Bas ondulé",
+			"type": "checkbox",
+			"defaultValue": true,
+			"popup": "motifs",
+			"group": "Apparence"
+		},
+		{
+			"id": "patternNoyau",
+			"label": "Noyau et bulles",
+			"type": "checkbox",
+			"defaultValue": true,
+			"popup": "motifs",
+			"group": "Apparence"
+		},
+		{
+			"id": "blobSize",
+			"label": "Taille des blobs (px)",
+			"type": "number",
+			"defaultValue": 64,
+			"min": 20,
+			"max": 200,
+			"group": "Apparence"
+		},
+		{
+			"id": "sizeVariation",
+			"label": "Variation de taille",
+			"type": "checkbox",
+			"defaultValue": true,
+			"group": "Apparence"
+		},
+		{
+			"id": "outline",
+			"label": "Contour",
+			"type": "checkbox",
+			"defaultValue": true,
+			"group": "Apparence"
+		},
+		{
+			"id": "shine",
+			"label": "Reflet brillant",
+			"type": "checkbox",
+			"defaultValue": true,
+			"group": "Apparence"
+		},
+		{
+			"id": "jelly",
+			"label": "Transparence gelée",
+			"type": "number",
+			"defaultValue": 6,
+			"min": 0,
+			"max": 60,
+			"description": "En %",
+			"group": "Apparence"
+		},
+		{
+			"id": "showName",
+			"label": "Afficher le pseudo",
+			"type": "checkbox",
+			"defaultValue": true,
+			"group": "Pseudo"
+		},
+		{
+			"id": "nameFont",
+			"label": "Police",
+			"type": "font",
+			"defaultValue": "Inter",
+			"showIf": "showName",
+			"group": "Pseudo"
+		},
+		{
+			"id": "nameSize",
+			"label": "Taille du texte (px)",
+			"type": "number",
+			"defaultValue": 16,
+			"min": 8,
+			"max": 48,
+			"showIf": "showName",
+			"group": "Pseudo"
+		},
+		{
+			"id": "nameColorMode",
+			"label": "Couleur du texte",
+			"type": "select",
+			"defaultValue": "pseudo",
+			"showIf": "showName",
+			"options": [
+				{
+					"value": "pseudo",
+					"label": "Couleur du blob"
+				},
+				{
+					"value": "fixe",
+					"label": "Fixe"
+				}
+			],
+			"group": "Pseudo"
+		},
+		{
+			"id": "nameColor",
+			"label": "Couleur",
+			"type": "color",
+			"defaultValue": "#ffffff",
+			"showIf": {
+				"id": "nameColorMode",
+				"value": "fixe"
+			},
+			"indent": 1,
+			"group": "Pseudo"
+		},
+		{
+			"id": "nameStyle",
+			"label": "Style",
+			"type": "select",
+			"defaultValue": "pill",
+			"showIf": "showName",
+			"options": [
+				{
+					"value": "pill",
+					"label": "Pilule"
+				},
+				{
+					"value": "text",
+					"label": "Texte seul"
+				}
+			],
+			"group": "Pseudo"
+		},
+		{
+			"id": "pillColor",
+			"label": "Couleur de la pilule",
+			"type": "color",
+			"defaultValue": "#000000",
+			"showIf": {
+				"id": "nameStyle",
+				"value": "pill"
+			},
+			"indent": 1,
+			"group": "Pseudo"
+		},
+		{
+			"id": "pillOpacity",
+			"label": "Opacité de la pilule",
+			"type": "number",
+			"defaultValue": 55,
+			"min": 0,
+			"max": 100,
+			"showIf": {
+				"id": "nameStyle",
+				"value": "pill"
+			},
+			"indent": 1,
+			"description": "En %",
+			"group": "Pseudo"
+		},
+		{
+			"id": "showPlatformIcon",
+			"label": "Icône de plateforme",
+			"type": "checkbox",
+			"defaultValue": true,
+			"showIf": "showName",
+			"group": "Pseudo"
+		},
+		{
+			"id": "showTexts",
+			"label": "Afficher les textes",
+			"type": "checkbox",
+			"defaultValue": true,
+			"group": "Textes au-dessus des blobs"
+		},
+		{
+			"id": "showBubbles",
+			"label": "Bulles de message",
+			"type": "checkbox",
+			"defaultValue": true,
+			"showIf": "showTexts",
+			"indent": 1,
+			"group": "Textes au-dessus des blobs"
+		},
+		{
+			"id": "bubbleDuration",
+			"label": "Durée des bulles (s)",
+			"type": "number",
+			"defaultValue": 4,
+			"min": 1,
+			"max": 15,
+			"showIf": "showBubbles",
+			"indent": 2,
+			"group": "Textes au-dessus des blobs"
+		},
+		{
+			"id": "showTimeoutTimer",
+			"label": "Temps restant du timeout",
+			"type": "checkbox",
+			"defaultValue": true,
+			"showIf": "showTexts",
+			"indent": 1,
+			"group": "Textes au-dessus des blobs"
+		},
+		{
+			"id": "speed",
+			"label": "Vitesse de déplacement",
+			"type": "number",
+			"defaultValue": 50,
+			"min": 0,
+			"max": 100,
+			"group": "Mouvement"
+		},
+		{
+			"id": "jumpFrequency",
+			"label": "Fréquence des sauts",
+			"type": "number",
+			"defaultValue": 50,
+			"min": 0,
+			"max": 100,
+			"group": "Mouvement"
+		},
+		{
+			"id": "softness",
+			"label": "Mollesse",
+			"type": "number",
+			"defaultValue": 60,
+			"min": 0,
+			"max": 100,
+			"group": "Mouvement"
+		},
+		{
+			"id": "bounciness",
+			"label": "Rebond du corps",
+			"type": "number",
+			"defaultValue": 50,
+			"min": 0,
+			"max": 100,
+			"group": "Mouvement"
+		},
+		{
+			"id": "groundHeight",
+			"label": "Hauteur du sol (px)",
+			"type": "number",
+			"defaultValue": 20,
+			"min": 0,
+			"max": 1000,
+			"description": "Distance depuis le bas de la source",
+			"group": "Mouvement"
+		},
+		{
+			"id": "zone",
+			"label": "Zone de déplacement",
+			"type": "select",
+			"defaultValue": "full",
+			"options": [
+				{
+					"value": "full",
+					"label": "Toute la largeur"
+				},
+				{
+					"value": "left",
+					"label": "Moitié gauche"
+				},
+				{
+					"value": "right",
+					"label": "Moitié droite"
+				},
+				{
+					"value": "custom",
+					"label": "Personnalisée"
+				}
+			],
+			"group": "Mouvement"
+		},
+		{
+			"id": "zoneStart",
+			"label": "Début de la zone (%)",
+			"type": "number",
+			"defaultValue": 0,
+			"min": 0,
+			"max": 100,
+			"showIf": {
+				"id": "zone",
+				"value": "custom"
+			},
+			"indent": 1,
+			"group": "Mouvement"
+		},
+		{
+			"id": "zoneEnd",
+			"label": "Fin de la zone (%)",
+			"type": "number",
+			"defaultValue": 100,
+			"min": 0,
+			"max": 100,
+			"showIf": {
+				"id": "zone",
+				"value": "custom"
+			},
+			"indent": 1,
+			"group": "Mouvement"
+		},
+		{
+			"id": "behaviorsChoice",
+			"label": "Comportements autorisés",
+			"type": "actions",
+			"buttons": [
+				{
+					"icon": "gearshape",
+					"title": "Choisir les comportements",
+					"popup": "comportements",
+					"popupTitle": "Comportements autorisés"
+				}
+			],
+			"group": "Comportement"
+		},
+		{
+			"id": "behSaut",
+			"label": "Sautiller",
+			"type": "checkbox",
+			"defaultValue": true,
+			"popup": "comportements",
+			"group": "Comportement"
+		},
+		{
+			"id": "behRoule",
+			"label": "Rouler",
+			"type": "checkbox",
+			"defaultValue": true,
+			"popup": "comportements",
+			"group": "Comportement"
+		},
+		{
+			"id": "behGlisse",
+			"label": "Glisser",
+			"type": "checkbox",
+			"defaultValue": true,
+			"popup": "comportements",
+			"group": "Comportement"
+		},
+		{
+			"id": "behSalto",
+			"label": "Salto",
+			"type": "checkbox",
+			"defaultValue": true,
+			"popup": "comportements",
+			"group": "Comportement"
+		},
+		{
+			"id": "behDanse",
+			"label": "Danser",
+			"type": "checkbox",
+			"defaultValue": true,
+			"popup": "comportements",
+			"group": "Comportement"
+		},
+		{
+			"id": "behSieste",
+			"label": "Sieste",
+			"type": "checkbox",
+			"defaultValue": true,
+			"popup": "comportements",
+			"group": "Comportement"
+		},
+		{
+			"id": "behFlaque",
+			"label": "Fondre en flaque",
+			"type": "checkbox",
+			"defaultValue": true,
+			"popup": "comportements",
+			"group": "Comportement"
+		},
+		{
+			"id": "behRegarde",
+			"label": "Regarder autour",
+			"type": "checkbox",
+			"defaultValue": true,
+			"popup": "comportements",
+			"group": "Comportement"
+		},
+		{
+			"id": "behCalin",
+			"label": "Câlins entre viewers",
+			"type": "checkbox",
+			"defaultValue": true,
+			"popup": "comportements",
+			"group": "Comportement"
+		},
+		{
+			"id": "personalities",
+			"label": "Personnalités",
+			"type": "checkbox",
+			"defaultValue": true,
+			"description": "Chaque viewer a son caractère (énergique, paresseux…)",
+			"group": "Comportement"
+		},
+		{
+			"id": "activity",
+			"label": "Activité générale",
+			"type": "number",
+			"defaultValue": 50,
+			"min": 0,
+			"max": 100,
+			"group": "Comportement"
+		},
+		{
+			"id": "sleepIdle",
+			"label": "Sieste après inactivité",
+			"type": "checkbox",
+			"defaultValue": true,
+			"group": "Apparition et départ"
+		},
+		{
+			"id": "sleepDelay",
+			"label": "Délai avant la sieste (min)",
+			"type": "number",
+			"defaultValue": 5,
+			"min": 1,
+			"max": 60,
+			"showIf": "sleepIdle",
+			"indent": 1,
+			"group": "Apparition et départ"
+		},
+		{
+			"id": "leaveIdle",
+			"label": "Départ après inactivité",
+			"type": "checkbox",
+			"defaultValue": true,
+			"group": "Apparition et départ"
+		},
+		{
+			"id": "leaveDelay",
+			"label": "Délai avant de partir (min)",
+			"type": "number",
+			"defaultValue": 15,
+			"min": 1,
+			"max": 120,
+			"showIf": "leaveIdle",
+			"indent": 1,
+			"group": "Apparition et départ"
+		},
+		{
+			"id": "leaveAnimation",
+			"label": "Animation de départ",
+			"type": "select",
+			"defaultValue": "flaque",
+			"showIf": "leaveIdle",
+			"indent": 1,
+			"options": [
+				{
+					"value": "flaque",
+					"label": "Fond en flaque"
+				},
+				{
+					"value": "sortie",
+					"label": "Sort en sautillant"
+				},
+				{
+					"value": "pop",
+					"label": "Pop"
+				}
+			],
+			"group": "Apparition et départ"
+		},
+		{
+			"id": "maxBlobs",
+			"label": "Nombre maximum de blobs",
+			"type": "number",
+			"defaultValue": 30,
+			"min": 1,
+			"max": 100,
+			"group": "Apparition et départ"
+		},
+		{
+			"id": "ignoredUsers",
+			"label": "Ignorer ces pseudos",
+			"type": "text",
+			"defaultValue": "streamelements,nightbot,moobot,streamlabs,fossabot,wizebot,sery_bot",
+			"description": "Séparés par des virgules",
+			"group": "Apparition et départ"
+		},
+		{
+			"id": "modSword",
+			"label": "Épée pour les modos",
+			"type": "checkbox",
+			"defaultValue": true,
+			"group": "Rôles"
+		},
+		{
+			"id": "vipShades",
+			"label": "Lunettes de soleil pour les VIP",
+			"type": "checkbox",
+			"defaultValue": true,
+			"group": "Rôles"
+		},
+		{
+			"id": "subMark",
+			"label": "Signe pour les abonnés",
+			"type": "select",
+			"defaultValue": "none",
+			"options": [
+				{
+					"value": "none",
+					"label": "Aucun"
+				},
+				{
+					"value": "couronne",
+					"label": "Petite couronne"
+				},
+				{
+					"value": "taille",
+					"label": "Un peu plus grand"
+				}
+			],
+			"group": "Rôles"
+		},
+		{
+			"id": "streamerMark",
+			"label": "Signe pour la streameuse",
+			"type": "select",
+			"defaultValue": "couronne",
+			"options": [
+				{
+					"value": "none",
+					"label": "Aucun"
+				},
+				{
+					"value": "couronne",
+					"label": "Couronne"
+				},
+				{
+					"value": "etoile",
+					"label": "Étoile"
+				}
+			],
+			"group": "Rôles"
+		},
+		{
+			"id": "banExplode",
+			"label": "Explosion au ban",
+			"type": "checkbox",
+			"defaultValue": true,
+			"group": "Modération"
+		},
+		{
+			"id": "timeoutGray",
+			"label": "Gris pendant le timeout",
+			"type": "checkbox",
+			"defaultValue": true,
+			"group": "Modération"
+		},
+		{
+			"id": "removeOnDelete",
+			"label": "Retirer le blob quand un modo supprime un message",
+			"type": "checkbox",
+			"defaultValue": false,
+			"group": "Modération"
+		},
+		{
+			"id": "reactFollow",
+			"label": "Follows",
+			"type": "checkbox",
+			"defaultValue": true,
+			"description": "Le nouveau follower arrive entouré de cœurs",
+			"group": "Événements du live"
+		},
+		{
+			"id": "reactSub",
+			"label": "Abonnements",
+			"type": "checkbox",
+			"defaultValue": true,
+			"description": "Le blob grossit sous les confettis, les autres dansent",
+			"group": "Événements du live"
+		},
+		{
+			"id": "reactRaid",
+			"label": "Raids",
+			"type": "checkbox",
+			"defaultValue": true,
+			"description": "Le raider tombe du ciel, tout le monde saute",
+			"group": "Événements du live"
+		},
+		{
+			"id": "reactCheers",
+			"label": "Cheers",
+			"type": "checkbox",
+			"defaultValue": true,
+			"group": "Événements du live"
+		},
+		{
+			"id": "cheerMode",
+			"label": "Animation des cheers",
+			"type": "select",
+			"defaultValue": "cotes",
+			"showIf": "reactCheers",
+			"indent": 1,
+			"options": [
+				{
+					"value": "cotes",
+					"label": "Projetés depuis les côtés"
+				},
+				{
+					"value": "pluie",
+					"label": "Pluie depuis le haut"
+				},
+				{
+					"value": "mix",
+					"label": "Les deux"
+				}
+			],
+			"group": "Événements du live"
+		},
+		{
+			"id": "cheerMax",
+			"label": "Gemmes maximum par cheer",
+			"type": "number",
+			"defaultValue": 40,
+			"min": 1,
+			"max": 120,
+			"showIf": "reactCheers",
+			"indent": 1,
+			"group": "Événements du live"
+		},
+		{
+			"id": "rewardsEnabled",
+			"label": "Activer les récompenses",
+			"type": "checkbox",
+			"defaultValue": false,
+			"description": "Crée la récompense sur Twitch puis recopie son nom ici",
+			"group": "Points de chaîne"
+		},
+		{
+			"id": "reward1Name",
+			"label": "Récompense 1",
+			"type": "text",
+			"defaultValue": "",
+			"showIf": "rewardsEnabled",
+			"placeholder": "Nom de la récompense",
+			"group": "Points de chaîne"
+		},
+		{
+			"id": "reward1Effect",
+			"label": "Effet",
+			"type": "select",
+			"defaultValue": "saut",
+			"options": [
+				{
+					"value": "saut",
+					"label": "Saut"
+				},
+				{
+					"value": "ola",
+					"label": "Ola"
+				},
+				{
+					"value": "seisme",
+					"label": "Tremblement de terre"
+				},
+				{
+					"value": "disco",
+					"label": "Soirée disco"
+				},
+				{
+					"value": "geant",
+					"label": "Géant"
+				},
+				{
+					"value": "arcenciel",
+					"label": "Arc-en-ciel"
+				},
+				{
+					"value": "relooking",
+					"label": "Relooking"
+				},
+				{
+					"value": "catapulte",
+					"label": "Catapulte"
+				}
+			],
+			"indent": 1,
+			"showIf": {
+				"all": [
+					{
+						"id": "rewardsEnabled"
+					},
+					{
+						"id": "reward1Name",
+						"notValue": ""
+					}
+				]
+			},
+			"group": "Points de chaîne"
+		},
+		{
+			"id": "reward1Target",
+			"label": "Cible",
+			"type": "select",
+			"defaultValue": "viewer",
+			"indent": 1,
+			"options": [
+				{
+					"value": "tous",
+					"label": "Tous les blobs"
+				},
+				{
+					"value": "viewer",
+					"label": "Le viewer"
+				},
+				{
+					"value": "hasard",
+					"label": "Un blob au hasard"
+				}
+			],
+			"showIf": {
+				"all": [
+					{
+						"id": "rewardsEnabled"
+					},
+					{
+						"id": "reward1Name",
+						"notValue": ""
+					},
+					{
+						"id": "reward1Effect",
+						"value": [
+							"disco",
+							"geant",
+							"arcenciel",
+							"relooking",
+							"catapulte"
+						]
+					}
+				]
+			},
+			"group": "Points de chaîne"
+		},
+		{
+			"id": "reward1Duration",
+			"label": "Durée (s)",
+			"type": "number",
+			"defaultValue": 30,
+			"min": 5,
+			"max": 300,
+			"indent": 1,
+			"showIf": {
+				"all": [
+					{
+						"id": "rewardsEnabled"
+					},
+					{
+						"id": "reward1Name",
+						"notValue": ""
+					},
+					{
+						"id": "reward1Effect",
+						"value": [
+							"disco",
+							"geant",
+							"arcenciel",
+							"relooking"
+						]
+					}
+				]
+			},
+			"group": "Points de chaîne"
+		},
+		{
+			"id": "reward2Name",
+			"label": "Récompense 2",
+			"type": "text",
+			"defaultValue": "",
+			"showIf": "rewardsEnabled",
+			"placeholder": "Nom de la récompense",
+			"group": "Points de chaîne"
+		},
+		{
+			"id": "reward2Effect",
+			"label": "Effet",
+			"type": "select",
+			"defaultValue": "saut",
+			"options": [
+				{
+					"value": "saut",
+					"label": "Saut"
+				},
+				{
+					"value": "ola",
+					"label": "Ola"
+				},
+				{
+					"value": "seisme",
+					"label": "Tremblement de terre"
+				},
+				{
+					"value": "disco",
+					"label": "Soirée disco"
+				},
+				{
+					"value": "geant",
+					"label": "Géant"
+				},
+				{
+					"value": "arcenciel",
+					"label": "Arc-en-ciel"
+				},
+				{
+					"value": "relooking",
+					"label": "Relooking"
+				},
+				{
+					"value": "catapulte",
+					"label": "Catapulte"
+				}
+			],
+			"indent": 1,
+			"showIf": {
+				"all": [
+					{
+						"id": "rewardsEnabled"
+					},
+					{
+						"id": "reward2Name",
+						"notValue": ""
+					}
+				]
+			},
+			"group": "Points de chaîne"
+		},
+		{
+			"id": "reward2Target",
+			"label": "Cible",
+			"type": "select",
+			"defaultValue": "viewer",
+			"indent": 1,
+			"options": [
+				{
+					"value": "tous",
+					"label": "Tous les blobs"
+				},
+				{
+					"value": "viewer",
+					"label": "Le viewer"
+				},
+				{
+					"value": "hasard",
+					"label": "Un blob au hasard"
+				}
+			],
+			"showIf": {
+				"all": [
+					{
+						"id": "rewardsEnabled"
+					},
+					{
+						"id": "reward2Name",
+						"notValue": ""
+					},
+					{
+						"id": "reward2Effect",
+						"value": [
+							"disco",
+							"geant",
+							"arcenciel",
+							"relooking",
+							"catapulte"
+						]
+					}
+				]
+			},
+			"group": "Points de chaîne"
+		},
+		{
+			"id": "reward2Duration",
+			"label": "Durée (s)",
+			"type": "number",
+			"defaultValue": 30,
+			"min": 5,
+			"max": 300,
+			"indent": 1,
+			"showIf": {
+				"all": [
+					{
+						"id": "rewardsEnabled"
+					},
+					{
+						"id": "reward2Name",
+						"notValue": ""
+					},
+					{
+						"id": "reward2Effect",
+						"value": [
+							"disco",
+							"geant",
+							"arcenciel",
+							"relooking"
+						]
+					}
+				]
+			},
+			"group": "Points de chaîne"
+		},
+		{
+			"id": "reward3Name",
+			"label": "Récompense 3",
+			"type": "text",
+			"defaultValue": "",
+			"showIf": "rewardsEnabled",
+			"placeholder": "Nom de la récompense",
+			"group": "Points de chaîne"
+		},
+		{
+			"id": "reward3Effect",
+			"label": "Effet",
+			"type": "select",
+			"defaultValue": "saut",
+			"options": [
+				{
+					"value": "saut",
+					"label": "Saut"
+				},
+				{
+					"value": "ola",
+					"label": "Ola"
+				},
+				{
+					"value": "seisme",
+					"label": "Tremblement de terre"
+				},
+				{
+					"value": "disco",
+					"label": "Soirée disco"
+				},
+				{
+					"value": "geant",
+					"label": "Géant"
+				},
+				{
+					"value": "arcenciel",
+					"label": "Arc-en-ciel"
+				},
+				{
+					"value": "relooking",
+					"label": "Relooking"
+				},
+				{
+					"value": "catapulte",
+					"label": "Catapulte"
+				}
+			],
+			"indent": 1,
+			"showIf": {
+				"all": [
+					{
+						"id": "rewardsEnabled"
+					},
+					{
+						"id": "reward3Name",
+						"notValue": ""
+					}
+				]
+			},
+			"group": "Points de chaîne"
+		},
+		{
+			"id": "reward3Target",
+			"label": "Cible",
+			"type": "select",
+			"defaultValue": "viewer",
+			"indent": 1,
+			"options": [
+				{
+					"value": "tous",
+					"label": "Tous les blobs"
+				},
+				{
+					"value": "viewer",
+					"label": "Le viewer"
+				},
+				{
+					"value": "hasard",
+					"label": "Un blob au hasard"
+				}
+			],
+			"showIf": {
+				"all": [
+					{
+						"id": "rewardsEnabled"
+					},
+					{
+						"id": "reward3Name",
+						"notValue": ""
+					},
+					{
+						"id": "reward3Effect",
+						"value": [
+							"disco",
+							"geant",
+							"arcenciel",
+							"relooking",
+							"catapulte"
+						]
+					}
+				]
+			},
+			"group": "Points de chaîne"
+		},
+		{
+			"id": "reward3Duration",
+			"label": "Durée (s)",
+			"type": "number",
+			"defaultValue": 30,
+			"min": 5,
+			"max": 300,
+			"indent": 1,
+			"showIf": {
+				"all": [
+					{
+						"id": "rewardsEnabled"
+					},
+					{
+						"id": "reward3Name",
+						"notValue": ""
+					},
+					{
+						"id": "reward3Effect",
+						"value": [
+							"disco",
+							"geant",
+							"arcenciel",
+							"relooking"
+						]
+					}
+				]
+			},
+			"group": "Points de chaîne"
+		},
+		{
+			"id": "reward4Name",
+			"label": "Récompense 4",
+			"type": "text",
+			"defaultValue": "",
+			"showIf": "rewardsEnabled",
+			"placeholder": "Nom de la récompense",
+			"group": "Points de chaîne"
+		},
+		{
+			"id": "reward4Effect",
+			"label": "Effet",
+			"type": "select",
+			"defaultValue": "saut",
+			"options": [
+				{
+					"value": "saut",
+					"label": "Saut"
+				},
+				{
+					"value": "ola",
+					"label": "Ola"
+				},
+				{
+					"value": "seisme",
+					"label": "Tremblement de terre"
+				},
+				{
+					"value": "disco",
+					"label": "Soirée disco"
+				},
+				{
+					"value": "geant",
+					"label": "Géant"
+				},
+				{
+					"value": "arcenciel",
+					"label": "Arc-en-ciel"
+				},
+				{
+					"value": "relooking",
+					"label": "Relooking"
+				},
+				{
+					"value": "catapulte",
+					"label": "Catapulte"
+				}
+			],
+			"indent": 1,
+			"showIf": {
+				"all": [
+					{
+						"id": "rewardsEnabled"
+					},
+					{
+						"id": "reward4Name",
+						"notValue": ""
+					}
+				]
+			},
+			"group": "Points de chaîne"
+		},
+		{
+			"id": "reward4Target",
+			"label": "Cible",
+			"type": "select",
+			"defaultValue": "viewer",
+			"indent": 1,
+			"options": [
+				{
+					"value": "tous",
+					"label": "Tous les blobs"
+				},
+				{
+					"value": "viewer",
+					"label": "Le viewer"
+				},
+				{
+					"value": "hasard",
+					"label": "Un blob au hasard"
+				}
+			],
+			"showIf": {
+				"all": [
+					{
+						"id": "rewardsEnabled"
+					},
+					{
+						"id": "reward4Name",
+						"notValue": ""
+					},
+					{
+						"id": "reward4Effect",
+						"value": [
+							"disco",
+							"geant",
+							"arcenciel",
+							"relooking",
+							"catapulte"
+						]
+					}
+				]
+			},
+			"group": "Points de chaîne"
+		},
+		{
+			"id": "reward4Duration",
+			"label": "Durée (s)",
+			"type": "number",
+			"defaultValue": 30,
+			"min": 5,
+			"max": 300,
+			"indent": 1,
+			"showIf": {
+				"all": [
+					{
+						"id": "rewardsEnabled"
+					},
+					{
+						"id": "reward4Name",
+						"notValue": ""
+					},
+					{
+						"id": "reward4Effect",
+						"value": [
+							"disco",
+							"geant",
+							"arcenciel",
+							"relooking"
+						]
+					}
+				]
+			},
+			"group": "Points de chaîne"
+		},
+		{
+			"id": "rewardSpawn",
+			"label": "Faire apparaître le viewer s'il n'a pas de blob",
+			"type": "checkbox",
+			"defaultValue": true,
+			"showIf": "rewardsEnabled",
+			"group": "Points de chaîne"
+		},
+		{
+			"id": "testMessage",
+			"label": "Message",
+			"type": "button",
+			"callFunction": "TestMessage",
+			"group": "Test"
+		},
+		{
+			"id": "testVip",
+			"label": "Message VIP",
+			"type": "button",
+			"callFunction": "TestVip",
+			"group": "Test"
+		},
+		{
+			"id": "testMod",
+			"label": "Message modo",
+			"type": "button",
+			"callFunction": "TestMod",
+			"group": "Test"
+		},
+		{
+			"id": "testStreamer",
+			"label": "Message streameuse",
+			"type": "button",
+			"callFunction": "TestStreamer",
+			"group": "Test"
+		},
+		{
+			"id": "testFollow",
+			"label": "Follow",
+			"type": "button",
+			"callFunction": "TestFollow",
+			"group": "Test"
+		},
+		{
+			"id": "testSub",
+			"label": "Sub",
+			"type": "button",
+			"callFunction": "TestSub",
+			"group": "Test"
+		},
+		{
+			"id": "testRaid",
+			"label": "Raid",
+			"type": "button",
+			"callFunction": "TestRaid",
+			"group": "Test"
+		},
+		{
+			"id": "testCheer100",
+			"label": "Cheer 100",
+			"type": "button",
+			"callFunction": "TestCheer100",
+			"group": "Test"
+		},
+		{
+			"id": "testCheer1000",
+			"label": "Cheer 1 000",
+			"type": "button",
+			"callFunction": "TestCheer1000",
+			"group": "Test"
+		},
+		{
+			"id": "testCheer10000",
+			"label": "Cheer 10 000",
+			"type": "button",
+			"callFunction": "TestCheer10000",
+			"group": "Test"
+		},
+		{
+			"id": "testTimeout",
+			"label": "Timeout 10 s",
+			"type": "button",
+			"callFunction": "TestTimeout",
+			"group": "Test"
+		},
+		{
+			"id": "testBan",
+			"label": "Ban",
+			"type": "button",
+			"callFunction": "TestBan",
+			"group": "Test"
+		},
+		{
+			"id": "testIdle",
+			"label": "Simuler l'inactivité",
+			"type": "button",
+			"callFunction": "TestIdle",
+			"group": "Test"
+		},
+		{
+			"id": "testReward1",
+			"label": "Récompense 1",
+			"type": "button",
+			"callFunction": "TestReward1",
+			"showIf": {
+				"all": [
+					{
+						"id": "rewardsEnabled"
+					},
+					{
+						"id": "reward1Name",
+						"notValue": ""
+					}
+				]
+			},
+			"group": "Test"
+		},
+		{
+			"id": "testReward2",
+			"label": "Récompense 2",
+			"type": "button",
+			"callFunction": "TestReward2",
+			"showIf": {
+				"all": [
+					{
+						"id": "rewardsEnabled"
+					},
+					{
+						"id": "reward2Name",
+						"notValue": ""
+					}
+				]
+			},
+			"group": "Test"
+		},
+		{
+			"id": "testReward3",
+			"label": "Récompense 3",
+			"type": "button",
+			"callFunction": "TestReward3",
+			"showIf": {
+				"all": [
+					{
+						"id": "rewardsEnabled"
+					},
+					{
+						"id": "reward3Name",
+						"notValue": ""
+					}
+				]
+			},
+			"group": "Test"
+		},
+		{
+			"id": "testReward4",
+			"label": "Récompense 4",
+			"type": "button",
+			"callFunction": "TestReward4",
+			"showIf": {
+				"all": [
+					{
+						"id": "rewardsEnabled"
+					},
+					{
+						"id": "reward4Name",
+						"notValue": ""
+					}
+				]
+			},
+			"group": "Test"
+		},
+		{
+			"id": "testClear",
+			"label": "Vider la scène",
+			"type": "button",
+			"callFunction": "TestClear",
+			"danger": true,
+			"group": "Test"
+		}
+	]
+}

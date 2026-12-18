@@ -2,6 +2,7 @@
 	"title": "Widgets",
 	"widgets": [
 		{ "id": "alertes-variables", "name": "Alertes variables", "icon": "bell.badge", "settings": "alertes-variables/settings/" },
+		{ "id": "Blob_viewers", "name": "Blob viewers", "icon": "drop", "settings": "Blob_viewers/settings/" },
 		{ "id": "compteur-morts", "name": "Compteur de morts", "icon": "skull", "settings": "compteur-morts/settings/" },
 		{ "id": "giveaway", "name": "Giveaway", "icon": "gift", "settings": "giveaway/settings/" },
 		{ "id": "message-en-avant", "name": "Message en avant", "icon": "pin", "settings": "message-en-avant/settings/" },

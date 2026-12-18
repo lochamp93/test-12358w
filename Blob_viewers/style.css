@@ -1,0 +1,16 @@
+/* Blob viewers : la scène est un canvas transparent qui occupe toute la source */
+html,
+body {
+	margin: 0;
+	padding: 0;
+	width: 100%;
+	height: 100%;
+	overflow: hidden;
+	background: transparent;
+}
+
+#canvas {
+	position: fixed;
+	inset: 0;
+	display: block;
+}
