@@ -2030,6 +2030,14 @@
 			"group": "Rôles"
 		},
 		{
+			"id": "showStreamer",
+			"label": "Afficher la streameuse",
+			"type": "checkbox",
+			"defaultValue": true,
+			"description": "Désactivé : la chaîne elle-même n'a pas de blob",
+			"group": "Rôles"
+		},
+		{
 			"id": "streamerMark",
 			"label": "Signe pour la streameuse",
 			"type": "select",
@@ -2048,6 +2056,8 @@
 					"label": "Étoile"
 				}
 			],
+			"showIf": "showStreamer",
+			"indent": 1,
 			"group": "Rôles"
 		},
 		{
@@ -2718,6 +2728,7 @@
 			"label": "Message streameuse",
 			"type": "button",
 			"callFunction": "TestStreamer",
+			"showIf": "showStreamer",
 			"group": "Test"
 		},
 		{

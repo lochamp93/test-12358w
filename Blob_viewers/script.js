@@ -791,7 +791,12 @@ function DrawCheerGem(p) {
 ////////////////
 
 function Confetti(px, py, n, s = 1) { for (let i = 0; i < n; i++) P({ kind: 'conf', x: px, y: py, vx: (R() - .5) * 260 * s, vy: (-120 - R() * 200) * s, col: HSL(R() * 360, 80, 65), life: 1.8, max: 1.8, g: 500 * s, vr: (R() - .5) * 14, s: (3 + R() * 3) * s }); }
-function Ignored(u) { return CFG.ignored.includes(String(u.login || '').toLowerCase()) || CFG.ignored.includes(String(u.name || '').toLowerCase()); }
+// Comptes reconnus comme la chaîne elle-même (pour masquer aussi ses récompenses et ses cheers)
+const streamerKeys = new Set();
+function Ignored(u) {
+	if (u.role === 'streamer') streamerKeys.add(u.key);
+	if (!V.showStreamer && (u.role === 'streamer' || streamerKeys.has(u.key))) return true;
+	return CFG.ignored.includes(String(u.login || '').toLowerCase()) || CFG.ignored.includes(String(u.name || '').toLowerCase()); }
 function PlatformOn(u) { if (u.demo) return true; const p = u.plat; return p === 'twitch' ? V.showTwitch : p === 'youtube' ? V.showYouTube : p === 'kick' ? V.showKick : p === 'tiktok' ? V.showTikTok : true; }
 function User(plat, login, name, extra = {}) {
 	const l = String(login || name || '').toLowerCase();
@@ -1070,9 +1075,9 @@ const DEMO = [['LunaPixel', 'twitch', 'viewer', '#FF69B4'], ['Moumou', 'kick', '
 	['Praline', 'twitch', 'viewer', '#DAA520'], ['Zorglub', 'youtube', 'viewer', ''], ['Mimi_Kawai', 'tiktok', 'viewer', '']];
 const DEMO_MSGS = ['salut tout le monde', 'GG', 'mdrrr', 'c koi ce jeu', 'premier !', 'trop mignon', 'lets gooo', 'hydrate-toi', 'ce boss est abusé', 'bonne soirée', 'wsh la team', 'incroyable ce clip', 'je suis là depuis le début et je ne regrette rien'];
 function DemoUser(i) { const d = DEMO[i % DEMO.length]; return User(d[1], d[0], d[0], { role: d[2], color: d[3], demo: true }); }
-function RandomDemo() { return DemoUser(Math.floor(R() * DEMO.length)); }
+function RandomDemo() { let u; do u = DemoUser(Math.floor(R() * DEMO.length)); while (u.role === 'streamer' && !V.showStreamer); return u; }
 function PickLive(filter) { const l = Live().filter(filter || (() => true)); return l[Math.floor(R() * l.length)]; }
-function SeedDemo() { DEMO.forEach((d, i) => { const b = MakeBlob(DemoUser(i), false); b.x = XMIN + 60 + i * (XMAX - XMIN - 120) / (DEMO.length - 1); }); }
+function SeedDemo() { DEMO.forEach((d, i) => { if (d[2] === 'streamer' && !V.showStreamer) return; const b = MakeBlob(DemoUser(i), false); b.x = XMIN + 60 + i * (XMAX - XMIN - 120) / (DEMO.length - 1); }); }
 function DemoTick() { if (!ws.demo) return; const u = RandomDemo(); OnChat(u, DEMO_MSGS[Math.floor(R() * DEMO_MSGS.length)]); Schedule(3 + R() * 4, DemoTick); }
 
 // Fonctions appelées par les boutons de la section Test de la page de paramétrage
@@ -1101,6 +1106,7 @@ function ApplySettings() {
 	BuildConfig();
 	UpdateGround();
 	blobs.forEach(b => ApplyLook(b));
+	if (!V.showStreamer) blobs.forEach(b => { if (b.role === 'streamer') Leave(b, 'pop'); });
 	ConnectStreamerBot();   // ne se reconnecte que si l'adresse ou le port changent
 	ConnectKick();
 	ConnectTikTok();
