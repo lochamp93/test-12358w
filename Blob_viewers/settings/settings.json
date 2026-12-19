@@ -2151,22 +2151,29 @@
 			"id": "prideLook",
 			"label": "Rendu",
 			"type": "select",
-			"defaultValue": "both",
+			"defaultValue": "flag",
 			"description": "Utilisé par la commande et par l'effet de récompense « Fierté trans »",
 			"options": [
 				{
-					"value": "colors",
-					"label": "Couleurs du drapeau"
+					"value": "flag",
+					"label": "Ils brandissent le drapeau"
 				},
 				{
-					"value": "flag",
-					"label": "Ils portent un drapeau"
+					"value": "colors",
+					"label": "Couleurs du drapeau"
 				},
 				{
 					"value": "both",
 					"label": "Les deux"
 				}
 			],
+			"group": "Fierté trans"
+		},
+		{
+			"id": "prideHearts",
+			"label": "Petits cœurs pendant l'effet",
+			"type": "checkbox",
+			"defaultValue": true,
 			"group": "Fierté trans"
 		},
 		{

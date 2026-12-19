@@ -719,16 +719,22 @@ function Accessories(c, b, M, t) {
 	if (b.role === 'sub' && V.subMark === 'couronne') Crown(c, ty, R0, true);
 	if (PrideFlag(b)) Flag(c, b, M, t);
 }
-// Petit drapeau transgenre qui flotte, tenu sur le côté gauche
+// Drapeau transgenre brandi : levé au-dessus de la tête et agité de gauche à droite
 function Flag(c, b, M, t) {
-	const R0 = M.R, px = -M.ax * 1.05, base = M.fy + R0 * .45, topY = Math.min(M.top, M.fy - R0) - R0 * .7, fw = R0 * 1.05, fh = R0 * .66, cols = 8;
+	const R0 = M.R, len = (M.bot - M.top) * .9 + R0 * 1.4, fw = R0 * 1.15, fh = R0 * .72, cols = 8;
+	const swing = -.18 + Math.sin(t * 4.2 + b.seed) * .32;   // le bras qui agite le drapeau
 	c.save();
-	c.strokeStyle = '#8A6A4A'; c.lineWidth = 2; c.lineCap = 'round'; c.beginPath(); c.moveTo(px, base); c.lineTo(px, topY - 2); c.stroke();
+	c.translate(-M.ax * .85, M.fy + R0 * .35); c.rotate(swing);
+	c.strokeStyle = '#8A6A4A'; c.lineWidth = 2.2; c.lineCap = 'round';
+	c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -len); c.stroke();
+	c.fillStyle = '#F5C542'; c.beginPath(); c.arc(0, -len - 1.5, 2.2, 0, TAU); c.fill();
+	const y0 = -len + 1;
 	for (let q = 0; q < cols; q++) {
-		const x0 = px - q * fw / cols, x1 = px - (q + 1) * fw / cols, w0 = Math.sin(t * 6 - q * .8 + b.seed) * R0 * .07 * q / cols, w1 = Math.sin(t * 6 - (q + 1) * .8 + b.seed) * R0 * .07 * (q + 1) / cols;
-		TRANS.forEach((col, i) => {
+		const x0 = -q * fw / cols, x1 = -(q + 1) * fw / cols;
+		const w0 = Math.sin(t * 7 - q * .9 + b.seed) * R0 * .09 * q / cols, w1 = Math.sin(t * 7 - (q + 1) * .9 + b.seed) * R0 * .09 * (q + 1) / cols;
+		TRANS.forEach((col, k) => {
 			c.fillStyle = col; c.beginPath();
-			c.moveTo(x0, topY + fh * i / 5 + w0); c.lineTo(x1, topY + fh * i / 5 + w1); c.lineTo(x1, topY + fh * (i + 1) / 5 + w1 + .4); c.lineTo(x0, topY + fh * (i + 1) / 5 + w0 + .4); c.closePath(); c.fill();
+			c.moveTo(x0, y0 + fh * k / 5 + w0); c.lineTo(x1, y0 + fh * k / 5 + w1); c.lineTo(x1, y0 + fh * (k + 1) / 5 + w1 + .4); c.lineTo(x0, y0 + fh * (k + 1) / 5 + w0 + .4); c.closePath(); c.fill();
 		});
 	}
 	c.restore();
@@ -864,7 +870,24 @@ function Ensure(u, create = true) {
 	return create ? MakeBlob(u) : null;
 }
 
-// Fierté trans : couleurs du drapeau et/ou petit drapeau pendant la durée choisie
+// Petits cœurs aux couleurs du drapeau, partout à l'écran, tant que l'effet dure
+let heartAcc = 0;
+function PrideHearts(dt) {
+	if (!V.prideHearts) return;
+	const proud = blobs.filter(b => b.pride > 0 && !b.dead);
+	if (!proud.length) return;
+	heartAcc += dt * (8 + proud.length * 1.2);
+	const cols = [TRANS[0], TRANS[1], '#FFFFFF', TRANS[1]];
+	while (heartAcc >= 1) {
+		heartAcc -= 1;
+		const near = R() < .55, b = proud[Math.floor(R() * proud.length)], s = Math.sqrt(CFG.scale);
+		P({ txt: '\u2665', col: cols[Math.floor(R() * cols.length)], size: (12 + R() * 14) * s, life: 2.4, max: 2.4,
+			x: near ? b.x + (R() - .5) * 50 * b.S : XMIN + R() * (XMAX - XMIN),
+			y: near ? ScreenY(b, -b.r * (1.5 + R())) : G - R() * H * .55,
+			vx: (R() - .5) * 30, vy: -30 - R() * 50 });
+	}
+}
+// Fierté trans : couleurs du drapeau et/ou drapeau brandi pendant la durée choisie
 let prideLast = -1e9;
 function Pride(list, duration) {
 	const d = Math.max(1, Number(duration) || 60);
@@ -1119,6 +1142,7 @@ function Frame(now) {
 	}
 	DrawWeather(t);
 	if (party > 0) PartyBall(t);
+	PrideHearts(dt);
 	blobs.forEach(b => Update(b, dt, t));
 	// Les blobs se poussent doucement pour ne pas se superposer
 	for (let i = 0; i < blobs.length; i++) for (let j = i + 1; j < blobs.length; j++) {
