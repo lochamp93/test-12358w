@@ -1330,6 +1330,14 @@
 			"group": "Apparence"
 		},
 		{
+			"id": "viewerColors",
+			"label": "Couleurs imposées",
+			"type": "text",
+			"defaultValue": "ArianeMaybe:#eae9ca:#8c7645",
+			"description": "Pseudo:couleur principale:2e couleur, séparés par des virgules. Passe avant la couleur du pseudo",
+			"group": "Apparence"
+		},
+		{
 			"id": "softenColors",
 			"label": "Adoucir les couleurs",
 			"type": "checkbox",
@@ -2195,7 +2203,11 @@
 				},
 				{
 					"value": "relooking",
-					"label": "Relooking"
+					"label": "Relooking (définitif)"
+				},
+				{
+					"value": "couleur",
+					"label": "Nouvelle couleur (définitive)"
 				},
 				{
 					"value": "catapulte",
@@ -2256,6 +2268,7 @@
 							"geant",
 							"arcenciel",
 							"relooking",
+							"couleur",
 							"catapulte",
 							"aleatoire"
 						]
@@ -2287,7 +2300,6 @@
 							"disco",
 							"geant",
 							"arcenciel",
-							"relooking",
 							"aleatoire"
 						]
 					}
@@ -2336,7 +2348,11 @@
 				},
 				{
 					"value": "relooking",
-					"label": "Relooking"
+					"label": "Relooking (définitif)"
+				},
+				{
+					"value": "couleur",
+					"label": "Nouvelle couleur (définitive)"
 				},
 				{
 					"value": "catapulte",
@@ -2397,6 +2413,7 @@
 							"geant",
 							"arcenciel",
 							"relooking",
+							"couleur",
 							"catapulte",
 							"aleatoire"
 						]
@@ -2428,7 +2445,6 @@
 							"disco",
 							"geant",
 							"arcenciel",
-							"relooking",
 							"aleatoire"
 						]
 					}
@@ -2477,7 +2493,11 @@
 				},
 				{
 					"value": "relooking",
-					"label": "Relooking"
+					"label": "Relooking (définitif)"
+				},
+				{
+					"value": "couleur",
+					"label": "Nouvelle couleur (définitive)"
 				},
 				{
 					"value": "catapulte",
@@ -2538,6 +2558,7 @@
 							"geant",
 							"arcenciel",
 							"relooking",
+							"couleur",
 							"catapulte",
 							"aleatoire"
 						]
@@ -2569,7 +2590,6 @@
 							"disco",
 							"geant",
 							"arcenciel",
-							"relooking",
 							"aleatoire"
 						]
 					}
@@ -2618,7 +2638,11 @@
 				},
 				{
 					"value": "relooking",
-					"label": "Relooking"
+					"label": "Relooking (définitif)"
+				},
+				{
+					"value": "couleur",
+					"label": "Nouvelle couleur (définitive)"
 				},
 				{
 					"value": "catapulte",
@@ -2679,6 +2703,7 @@
 							"geant",
 							"arcenciel",
 							"relooking",
+							"couleur",
 							"catapulte",
 							"aleatoire"
 						]
@@ -2710,7 +2735,6 @@
 							"disco",
 							"geant",
 							"arcenciel",
-							"relooking",
 							"aleatoire"
 						]
 					}

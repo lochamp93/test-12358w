@@ -6,6 +6,13 @@ function HSL(h, s, l, a = 1) {
 	return `hsla(${((h % 360) + 360) % 360},${Math.max(0, Math.min(100, s))}%,${Math.max(0, Math.min(100, l))}%,${a})`;
 }
 
+// [teinte, saturation, luminosité] vers #rrggbb
+function HslToHex(h, s, l) {
+	h = ((h % 360) + 360) % 360; s /= 100; l /= 100;
+	const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l), f = n => l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));
+	return '#' + [f(0), f(8), f(4)].map(v => Math.round(v * 255).toString(16).padStart(2, '0')).join('');
+}
+
 // #rrggbb (ou #rgb) vers [teinte, saturation, luminosité] ; null si invalide
 function HexToHSL(hex) {
 	let s = String(hex || '').trim().replace('#', '');

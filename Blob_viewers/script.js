@@ -62,6 +62,19 @@ TIERS.forEach(t => { if (t[3]) LoadImage(t[3]); });
 
 // Configuration dérivée des réglages (recalculée à chaque changement)
 let CFG = {};
+// « Pseudo:#principale:#secondaire, … » vers { pseudo: [principale, secondaire] }
+function ParseImposed(text) {
+	const map = {};
+	String(text || '').split(',').forEach(entry => {
+		const [name, c1, c2] = entry.split(':').map(t => t.trim());
+		if (name && HexToHSL(c1)) map[name.toLowerCase()] = [c1, HexToHSL(c2) ? c2 : ''];
+	});
+	return map;
+}
+// Changements gagnés avec les points de chaîne : gardés pour toute la durée du live (même si le blob part et revient)
+const overrides = new Map();
+function Override(b) { return overrides.get(b.key) || {}; }
+
 function BuildConfig() {
 	const v = V, pick = (map) => Object.keys(map).filter(k => v[map[k]] !== false);
 	const styles = STYLE_LIST.filter(s => v['style' + s[0].toUpperCase() + s.slice(1)] === true);
@@ -79,7 +92,8 @@ function BuildConfig() {
 		stiff: .5 + v.bounciness / 100, act: v.activity / 100,
 		scale: v.blobSize / BASE,
 		ignored: SplitList(v.ignoredUsers),
-		custom: String(v.customColors || '').split(',').map(c => c.trim()).filter(c => HexToHSL(c))
+		custom: String(v.customColors || '').split(',').map(c => c.trim()).filter(c => HexToHSL(c)),
+		imposed: ParseImposed(v.viewerColors)
 	};
 	if (!CFG.shapes.length) CFG.shapes = ['rond'];
 	if (!CFG.heads.length) CFG.heads = ['aucune'];
@@ -125,6 +139,9 @@ function Live() { return blobs.filter(b => !b.ban && !b.leave && !b.dead); }
 // Couleur principale d'un viewer
 function BaseColor(b) {
 	let hex = null;
+	const o = Override(b), imp = CFG.imposed[b.login] || CFG.imposed[String(b.name).toLowerCase()];
+	if (o.color) return HexToHSL(o.color);
+	if (imp) return HexToHSL(imp[0]);
 	if (V.colorSource === 'unique') hex = V.uniqueColor;
 	else if (V.colorSource === 'pseudo' && b.rawColor) hex = b.rawColor;
 	if (!hex) {
@@ -138,10 +155,17 @@ function BaseColor(b) {
 	}
 	return [hh, ss, ll];
 }
-function ApplyColors(b) { [b.hh0, b.ss, b.ll] = BaseColor(b); b.hh = b.hh0; }
+function ApplyColors(b) {
+	[b.hh0, b.ss, b.ll] = BaseColor(b); b.hh = b.hh0;
+	const o = Override(b), imp = CFG.imposed[b.login] || CFG.imposed[String(b.name).toLowerCase()];
+	b.second = o.color ? (o.second || '') : imp ? imp[1] : '';
+	b.exact = !!(o.color || imp);   // couleurs imposées : chaque style les respecte telles quelles
+}
 
 // Style d'un viewer selon la répartition choisie
 function StyleFor(b) {
+	const o = Override(b);
+	if (o.style && STYLE_LIST.includes(o.style)) return o.style;
 	if (CFG.halloween) return 'squelette';
 	let s;
 	if (V.styleSplit === 'plateforme') s = V[{ twitch: 'styleTwitchPlatform', kick: 'styleKickPlatform', youtube: 'styleYouTubePlatform', tiktok: 'styleTikTokPlatform' }[b.plat]];
@@ -356,6 +380,7 @@ function Colors(b) {
 	const gr = b.to > 0;
 	let B2;
 	if (gr) B2 = HSL(0, 0, 74);
+	else if (b.second) { const f = HexToHSL(b.second); B2 = HSL(f[0], f[1], f[2]); }
 	else if (V.secondColor === 'ton') B2 = HSL(b.hh, b.ss - 10, b.ll + 16);
 	else if (V.secondColor === 'complementaire') B2 = HSL(b.hh + 180, b.ss - 15, b.ll + 10);
 	else if (V.secondColor === 'fixe') { const f = HexToHSL(V.secondFixed) || [0, 0, 100]; B2 = HSL(f[0], f[1], f[2]); }
@@ -513,15 +538,15 @@ const STYLES = {
 	neon: (c, b, M, t) => {
 		const K = Colors(b);
 		BodyPath(c, b, M); c.fillStyle = 'rgba(25,12,45,.9)'; c.fill();
-		[[8, .18], [4, .4], [1.8, 1]].forEach(([lw, a]) => { BodyPath(c, b, M); c.strokeStyle = K.gr ? HSL(0, 0, 70, a) : HSL(b.hh, 95, a === 1 ? 75 : 65, a); c.lineWidth = lw; c.stroke(); });
-		M.face = 'neon'; M.ink = K.gr ? HSL(0, 0, 80) : HSL(b.hh + 150, 95, 72);
+		[[8, .18], [4, .4], [1.8, 1]].forEach(([lw, a]) => { BodyPath(c, b, M); c.strokeStyle = K.gr ? HSL(0, 0, 70, a) : b.exact ? HSL(b.hh, b.ss, b.ll, a) : HSL(b.hh, 95, a === 1 ? 75 : 65, a); c.lineWidth = lw; c.stroke(); });
+		M.face = 'neon'; M.ink = K.gr ? HSL(0, 0, 80) : b.exact ? K.B2 : HSL(b.hh + 150, 95, 72);
 	},
 	bonbon: (c, b, M, t) => {
 		const K = Colors(b);
-		BodyPath(c, b, M); c.fillStyle = K.gr ? HSL(0, 0, 60, .9) : HSL(b.hh, 95, 58, .88); c.fill();
-		c.save(); BodyPath(c, b, M); c.clip(); c.fillStyle = K.gr ? HSL(0, 0, 72, .8) : HSL(b.hh + 15, 100, 72, .8); c.beginPath(); c.ellipse(0, M.top * .35, M.ax * .6, M.ay * .45, 0, 0, TAU); c.fill();
+		BodyPath(c, b, M); c.fillStyle = K.gr ? HSL(0, 0, 60, .9) : b.exact ? HSL(b.hh, b.ss, b.ll, .92) : HSL(b.hh, 95, 58, .88); c.fill();
+		c.save(); BodyPath(c, b, M); c.clip(); c.fillStyle = K.gr ? HSL(0, 0, 72, .8) : b.exact ? HSL(b.hh, b.ss, Math.min(96, b.ll + 8), .8) : HSL(b.hh + 15, 100, 72, .8); c.beginPath(); c.ellipse(0, M.top * .35, M.ax * .6, M.ay * .45, 0, 0, TAU); c.fill();
 		c.fillStyle = 'rgba(255,255,255,.8)'; for (let k = 0; k < 9; k++) c.fillRect(Math.sin(k * 7.3) * M.ax * .7, M.top * (.15 + ((k * .37) % 1) * .7), 2, 2); c.restore();
-		BodyPath(c, b, M); Stroke(c, K.gr ? HSL(0, 0, 40) : HSL(b.hh, 90, 40), 2); Shine(c, M, .85);
+		BodyPath(c, b, M); Stroke(c, K.gr ? HSL(0, 0, 40) : b.exact ? K.B2 : HSL(b.hh, 90, 40), 2); Shine(c, M, .85);
 		if (V.shine) { c.fillStyle = 'rgba(255,255,255,.85)'; c.beginPath(); c.arc(-M.ax * .2, M.top * .85, M.R * .07, 0, TAU); c.fill(); }
 	},
 	crayon: (c, b, M, t) => {
@@ -534,9 +559,9 @@ const STYLES = {
 		M.ink = '#2A2A35';
 	},
 	aquarelle: (c, b, M, t) => {
-		const K = Colors(b), hu = b.hh, sa = K.gr ? 0 : 45;
+		const K = Colors(b), hu = b.hh, sa = K.gr ? 0 : b.exact ? b.ss : 45;
 		if (!b.aqv) {
-			[[1, 0, 0, 76, .42], [.84, M.ax * .07, M.ay * .05, 64, .5], [.66, M.ax * .13, M.ay * .1, 48, .6]].forEach(([sc, dx, dy, l, a], k) => {
+			(b.exact ? [[1, 0, 0, b.ll + 4, .55], [.84, M.ax * .07, M.ay * .05, b.ll - 4, .6], [.66, M.ax * .13, M.ay * .1, b.ll - 12, .65]] : [[1, 0, 0, 76, .42], [.84, M.ax * .07, M.ay * .05, 64, .5], [.66, M.ax * .13, M.ay * .1, 48, .6]]).forEach(([sc, dx, dy, l, a], k) => {
 				BodyPath(c, b, M, { sc, dx, dy, nz: k * 2.3 + b.seed, t }); c.fillStyle = HSL(hu, sa, l, a); c.fill(); c.strokeStyle = HSL(hu, sa + 5, l - 14, a * .8); c.lineWidth = 1.3; c.stroke();
 			});
 		} else {
@@ -545,7 +570,7 @@ const STYLES = {
 			c.save(); BodyPath(c, b, M, o); c.clip();
 			c.beginPath(); c.moveTo(-M.ax * 2, M.bot);
 			for (let k = 0; k <= 20; k++) { const xx = -M.ax * 1.2 + k * M.ax * 2.4 / 20; c.lineTo(xx, M.ay * .05 + Math.sin(k * 1.9 + t * .4) * M.ay * .1 + Math.sin(k * 4.3) * M.ay * .06); }
-			c.lineTo(M.ax * 2, M.bot * 3); c.lineTo(-M.ax * 2, M.bot * 3); c.closePath(); c.fillStyle = HSL(hu, sa + 10, 68, .6); c.fill();
+			c.lineTo(M.ax * 2, M.bot * 3); c.lineTo(-M.ax * 2, M.bot * 3); c.closePath(); c.fillStyle = b.exact ? K.B2 : HSL(hu, sa + 10, 68, .6); c.fill();
 			c.fillStyle = HSL(hu + 50, sa + 10, 65, .3); c.beginPath(); c.arc(M.ax * .45, M.top * .2, M.ax * .5, 0, TAU); c.fill();
 			c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.arc(-M.ax * .1, M.top * .35, M.ax * .4, 0, TAU); c.fill();
 			c.restore(); BodyPath(c, b, M, o); c.strokeStyle = HSL(hu, sa + 5, 58, .5); c.lineWidth = 1.6; c.stroke();
@@ -554,12 +579,12 @@ const STYLES = {
 	},
 	pierre: (c, b, M, t) => {
 		const K = Colors(b), w = M.ax * .95, h = M.bot - M.top;
-		c.save(); c.translate(0, M.bot); DrawGem(c, b.cut, b.cut === 'coeur' ? w * 1.05 : w, b.cut === 'emeraude' ? h * .88 : h, M.R, b.hh, K.gr ? 0 : 72, t, b.seed); c.restore();
+		c.save(); c.translate(0, M.bot); DrawGem(c, b.cut, b.cut === 'coeur' ? w * 1.05 : w, b.cut === 'emeraude' ? h * .88 : h, M.R, b.hh, K.gr ? 0 : b.exact ? b.ss : 72, t, b.seed); c.restore();
 		M.fy = M.bot + GemCenter(b.cut, h) + (b.cut === 'poire' ? h * .08 : 0); M.sep = w * .3; M.ink = '#0E1B33';
 	},
 	disco: (c, b, M, t) => {
 		const K = Colors(b), w = M.ax * (b.dcut === 'coeur' ? 1.08 : 1), h = M.bot - M.top;
-		c.save(); c.translate(0, M.bot); DrawDisco(c, b.dcut, w, h, M.R, b.hh, K.gr ? 0 : 28, t, b.seed); c.restore();
+		c.save(); c.translate(0, M.bot); DrawDisco(c, b.dcut, w, h, M.R, b.hh, K.gr ? 0 : b.exact ? Math.min(b.ss, 45) : 28, t, b.seed); c.restore();
 		M.fy = M.bot - h * (b.dcut === 'coeur' ? .58 : .5); M.sep = w * .32; M.face = 'sclera';
 	},
 	squelette: (c, b, M, t) => {
@@ -881,14 +906,14 @@ function OnReward(u, title) {
 		if (name && name === t) RunEffect(V[`reward${k}Effect`], V[`reward${k}Target`], V[`reward${k}Duration`], u);
 	}
 }
-const EFFECTS = ['saut', 'ola', 'seisme', 'disco', 'geant', 'arcenciel', 'relooking', 'catapulte'];
+const EFFECTS = ['saut', 'ola', 'seisme', 'disco', 'geant', 'arcenciel', 'relooking', 'couleur', 'catapulte'];
 function RunEffect(effect, target, duration, u) {
 	if (effect === 'aleatoire') effect = EFFECTS[Math.floor(R() * EFFECTS.length)];   // un effet tiré au hasard à chaque utilisation
 	let who = null;
 	if (u && PlatformOn(u) && !Ignored(u)) { who = FindBlob(u); if (!who && V.rewardSpawn) who = MakeBlob(u); }
 	if (who) Wake(who);
 	const live = Live().filter(b => !b.to);
-	const single = ['geant', 'arcenciel', 'relooking', 'catapulte', 'disco'].includes(effect);
+	const single = ['geant', 'arcenciel', 'relooking', 'couleur', 'catapulte', 'disco'].includes(effect);
 	let list = live;
 	if (single && target === 'viewer') list = who ? [who] : [];
 	else if (single && target === 'hasard') list = live.length ? [live[Math.floor(R() * live.length)]] : [];
@@ -904,9 +929,18 @@ function RunEffect(effect, target, duration, u) {
 		case 'geant': list.forEach(b => { b.giant = d; Poke(b, 2); Jump(b, 300); }); break;
 		case 'arcenciel': list.forEach(b => { b.rainbow = d; }); break;
 		case 'relooking': list.forEach(b => {
+			// Définitif : le nouveau style reste jusqu'à la fin du live
 			const pool = CFG.styles.length > 1 ? CFG.styles : STYLE_LIST.filter(s => s !== 'photo');
 			const choices = pool.filter(s => s !== b.style && !(s === 'photo' && b.noAvatar));
-			Smoke(b); b.relook = d; b.style = choices[Math.floor(R() * choices.length)] || 'standard'; Poke(b, 1.5);
+			const style = choices[Math.floor(R() * choices.length)] || 'standard';
+			overrides.set(b.key, Object.assign(Override(b), { style }));
+			Smoke(b); b.relook = 0; b.style = style; Poke(b, 1.5);
+		}); break;
+		case 'couleur': list.forEach(b => {
+			// Définitif : une nouvelle couleur tirée au hasard, avec une 2e couleur assortie
+			const h = Math.floor(R() * 360), main = HslToHex(h, 60 + R() * 25, 62 + R() * 10), second = HslToHex(h + 30 + R() * 30, 55, 80);
+			overrides.set(b.key, Object.assign(Override(b), { color: main, second }));
+			Smoke(b); b.rainbow = 0; ApplyColors(b); Poke(b, 1.5); Jump(b, 260);
 		}); break;
 		case 'catapulte': list.forEach(b => { if (b.y >= 0 && !b.cata) { b.cata = .001; b.launched = false; b.state = 'idle'; b.st = 99; } }); break;
 	}
