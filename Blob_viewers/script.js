@@ -272,6 +272,7 @@ function Update(b, dt, t) {
 	b.talk = Math.max(0, b.talk - dt); b.grow = Math.max(0, b.grow - dt);
 	// Effets de récompenses qui durent
 	if (b.giant > 0) b.giant = Math.max(0, b.giant - dt);
+	if (b.pride > 0) b.pride = Math.max(0, b.pride - dt);
 	if (b.rainbow > 0) { b.rainbow -= dt; b.hh = b.hh0 + t * 160; if (b.rainbow <= 0) { b.rainbow = 0; b.hh = b.hh0; } }
 	if (b.relook > 0) { b.relook -= dt; if (b.relook <= 0) { b.relook = 0; Smoke(b); b.style = StyleFor(b); Poke(b, 1.5); } }
 	if (b.ban) { b.ban += dt; b.sq = Math.sin(b.ban * 40) * .06; if (b.ban > 1) { if (V.banExplode) Explode(b); b.dead = true; } return; }
@@ -382,6 +383,7 @@ function Colors(b) {
 	else if (V.secondColor === 'complementaire') B2 = HSL(b.hh + 180, b.ss - 15, b.ll + 10);
 	else if (V.secondColor === 'fixe') { const f = HexToHSL(V.secondFixed) || [0, 0, 100]; B2 = HSL(f[0], f[1], f[2]); }
 	else B2 = HSL(b.hh + 42, b.ss, b.ll + 10);
+	if (PrideColors(b) && !gr) return { A: TRANS[1], D: '#3A8DB5', B2: TRANS[0], gr, alpha: 1, pride: true };
 	return { A: gr ? HSL(0, 0, 62) : HSL(b.hh, b.ss, b.ll), D: gr ? HSL(0, 0, 35) : HSL(b.hh, b.ss, b.ll - 25), B2, gr, alpha: 1 - V.jelly / 100 };
 }
 function Shine(c, M, a = .55) { if (!V.shine) return; c.fillStyle = `rgba(255,255,255,${a})`; c.beginPath(); c.ellipse(-M.ax * .45, M.top * .6, M.R * .12, M.R * .22, -.5, 0, TAU); c.fill(); }
@@ -408,7 +410,12 @@ function Pattern(c, b, M, K, t) {
 function StdBody(c, b, M, t, lw = 2.5) {
 	const K = Colors(b); EarsBack(c, b, M, K);
 	BodyPath(c, b, M); c.save(); c.globalAlpha *= K.alpha; c.fillStyle = K.A; c.fill(); c.restore();
-	Pattern(c, b, M, K, t); BodyPath(c, b, M); Stroke(c, K.D, lw); Shine(c, M); EarsFront(c, b, M, K);
+	if (K.pride) {
+		c.save(); BodyPath(c, b, M); c.clip();
+		const top = M.top, h = (M.bot - b.y + 2) - top;
+		TRANS.forEach((col, i) => { c.fillStyle = col; c.fillRect(-M.ax * 2, top + h * i / 5, M.ax * 4, h / 5 + .5); });
+		c.restore();
+	} else Pattern(c, b, M, K, t); BodyPath(c, b, M); Stroke(c, K.D, lw); Shine(c, M); EarsFront(c, b, M, K);
 }
 function Poly(c, p) { c.beginPath(); c.moveTo(p[0][0], p[0][1]); for (let i = 1; i < p.length; i++) c.lineTo(p[i][0], p[i][1]); c.closePath(); }
 function Star(c, px, py, s, a) { if (s <= 0) return; c.fillStyle = `rgba(255,255,255,${a})`; c.beginPath(); c.moveTo(px, py - s); c.quadraticCurveTo(px, py, px + s, py); c.quadraticCurveTo(px, py, px, py + s); c.quadraticCurveTo(px, py, px - s, py); c.quadraticCurveTo(px, py, px, py - s); c.fill(); }
@@ -482,6 +489,10 @@ function DrawDisco(c, cut, w, h, R0, hu, sat, t, i) {
 	[[-.75, -.85], [.7, -.3], [.15, -1.02]].forEach(([a, bb], j) => { const tw = Math.max(0, Math.sin(t * 2.8 + j * 2.3 + i)); Star(c, a * w, bb * h, R0 * .3 * tw, tw); });
 }
 const BONE = '#EDE6D6', BONE_D = '#8F8676', INK = '#15111E';
+// Drapeau transgenre (effet « Fierté trans »)
+const TRANS = ['#5BCEFA', '#F5A9B8', '#FFFFFF', '#F5A9B8', '#5BCEFA'];
+function PrideColors(b) { return b.pride > 0 && V.prideLook !== 'flag'; }
+function PrideFlag(b) { return b.pride > 0 && V.prideLook !== 'colors'; }
 function Bone(c, px, py, len, ang, th) { c.save(); c.translate(px, py); c.rotate(ang); c.fillStyle = BONE; c.strokeStyle = BONE_D; c.lineWidth = 1; c.beginPath(); c.rect(-len / 2, -th / 2, len, th); c.fill(); [-1, 1].forEach(d => [-1, 1].forEach(e => { c.beginPath(); c.arc(d * len / 2, e * th * .55, th * .62, 0, TAU); c.fill(); })); c.restore(); }
 
 // Tenues du style Saisonnier
@@ -706,6 +717,21 @@ function Accessories(c, b, M, t) {
 	if (b.role === 'streamer' && V.streamerMark === 'couronne') Crown(c, ty, R0, false);
 	if (b.role === 'streamer' && V.streamerMark === 'etoile') { c.fillStyle = '#F5C542'; c.beginPath(); for (let k = 0; k < 10; k++) { const a = -PI / 2 + k * PI / 5, r = (k % 2 ? .2 : .45) * R0; c.lineTo(Math.cos(a) * r, ty - R0 * .3 + Math.sin(a) * r); } c.closePath(); c.fill(); }
 	if (b.role === 'sub' && V.subMark === 'couronne') Crown(c, ty, R0, true);
+	if (PrideFlag(b)) Flag(c, b, M, t);
+}
+// Petit drapeau transgenre qui flotte, tenu sur le côté gauche
+function Flag(c, b, M, t) {
+	const R0 = M.R, px = -M.ax * 1.05, base = M.fy + R0 * .45, topY = Math.min(M.top, M.fy - R0) - R0 * .7, fw = R0 * 1.05, fh = R0 * .66, cols = 8;
+	c.save();
+	c.strokeStyle = '#8A6A4A'; c.lineWidth = 2; c.lineCap = 'round'; c.beginPath(); c.moveTo(px, base); c.lineTo(px, topY - 2); c.stroke();
+	for (let q = 0; q < cols; q++) {
+		const x0 = px - q * fw / cols, x1 = px - (q + 1) * fw / cols, w0 = Math.sin(t * 6 - q * .8 + b.seed) * R0 * .07 * q / cols, w1 = Math.sin(t * 6 - (q + 1) * .8 + b.seed) * R0 * .07 * (q + 1) / cols;
+		TRANS.forEach((col, i) => {
+			c.fillStyle = col; c.beginPath();
+			c.moveTo(x0, topY + fh * i / 5 + w0); c.lineTo(x1, topY + fh * i / 5 + w1); c.lineTo(x1, topY + fh * (i + 1) / 5 + w1 + .4); c.lineTo(x0, topY + fh * (i + 1) / 5 + w0 + .4); c.closePath(); c.fill();
+		});
+	}
+	c.restore();
 }
 function RoundRect(c, a, b2, w, h, r) { c.beginPath(); c.moveTo(a + r, b2); c.arcTo(a + w, b2, a + w, b2 + h, r); c.arcTo(a + w, b2 + h, a, b2 + h, r); c.arcTo(a, b2 + h, a, b2, r); c.arcTo(a, b2, a + w, b2, r); c.closePath(); }
 
@@ -714,6 +740,7 @@ function DrawBlob(b, t) {
 	x.save(); x.globalAlpha = b.alpha;
 	// Ombre au sol
 	x.fillStyle = `rgba(0,0,0,${.3 / (1 - b.y / 300)})`; x.beginPath(); x.ellipse(b.x, G + 2, Math.max(1, M.ax * S * .95 / (1 - b.y / 400)), M.R * S * .18, 0, 0, TAU); x.fill();
+	const drawStyle = PrideColors(b) && b.style !== 'pixel' ? 'standard' : b.style;
 	if (b.style === 'pixel') {
 		// Corps dessiné en basse résolution puis agrandi sans lissage ; le visage reste net
 		const px = V.pixelSize, size = Math.ceil(b.r * 6 * S / px) + 2, k = S / px;
@@ -725,7 +752,7 @@ function DrawBlob(b, t) {
 		x.imageSmoothingEnabled = true; M.face = 'pix';
 	}
 	x.translate(b.x + sh, footY + M.cy * S); x.scale(S, S); x.rotate(b.rot);
-	if (b.style !== 'pixel') STYLES[b.style](x, b, M, t);
+	if (b.style !== 'pixel') STYLES[drawStyle](x, b, M, t);
 	Face(x, b, M, t); Accessories(x, b, M, t); if (M.post) M.post();
 	x.restore();
 	return M;
@@ -837,6 +864,15 @@ function Ensure(u, create = true) {
 	return create ? MakeBlob(u) : null;
 }
 
+// Fierté trans : couleurs du drapeau et/ou petit drapeau pendant la durée choisie
+let prideLast = -1e9;
+function Pride(list, duration) {
+	const d = Math.max(1, Number(duration) || 60);
+	list.forEach((b, i) => Schedule(i * .05, () => {
+		b.pride = d; Poke(b, 1.5); Jump(b, 300);
+		for (let k = 0; k < 4; k++) P({ x: b.x + (R() - .5) * 30 * b.S, y: ScreenY(b, -b.r * 2.4), txt: '\u2665', col: TRANS[k % 2 ? 1 : 0], vx: (R() - .5) * 40, size: 16 * Math.sqrt(b.S) });
+	}));
+}
 function OnChat(u, text, msgId) {
 	if (!PlatformOn(u) || Ignored(u)) return;
 	const b = Ensure(u);
@@ -845,6 +881,10 @@ function OnChat(u, text, msgId) {
 	if (b.y >= 0) { b.vy = -160; b.sq = -.2; }
 	b.talk = V.bubbleDuration; b.bubble = true; b.txt = String(text || '').replace(/\s+/g, ' ').trim();
 	if (msgId) b.msgIds = (b.msgIds || []).concat(String(msgId)).slice(-20);
+	const cmd = String(V.prideCommand || '').trim().toLowerCase(), msg = b.txt.toLowerCase();
+	if (V.prideCommandEnabled && cmd && (msg === cmd || msg.startsWith(cmd + ' ')) && NOW - prideLast >= V.prideCooldown) {
+		prideLast = NOW; Pride(Live(), V.prideDuration);
+	}
 }
 function OnFollow(u) {
 	if (!V.reactFollow || !PlatformOn(u) || Ignored(u)) return;
@@ -910,7 +950,7 @@ function RunEffect(effect, target, duration, u) {
 	if (u && PlatformOn(u) && !Ignored(u)) { who = FindBlob(u); if (!who && V.rewardSpawn) who = MakeBlob(u); }
 	if (who) Wake(who);
 	const live = Live().filter(b => !b.to);
-	const single = ['geant', 'arcenciel', 'relooking', 'couleur', 'catapulte', 'disco'].includes(effect);
+	const single = ['geant', 'arcenciel', 'relooking', 'couleur', 'catapulte', 'disco', 'fierte'].includes(effect);
 	let list = live;
 	if (single && target === 'viewer') list = who ? [who] : [];
 	else if (single && target === 'hasard') list = live.length ? [live[Math.floor(R() * live.length)]] : [];
@@ -939,6 +979,7 @@ function RunEffect(effect, target, duration, u) {
 			overrides.set(b.key, Object.assign(Override(b), { color: main, second }));
 			Smoke(b); b.rainbow = 0; ApplyColors(b); Poke(b, 1.5); Jump(b, 260);
 		}); break;
+		case 'fierte': Pride(list, d); break;
 		case 'catapulte': list.forEach(b => { if (b.y >= 0 && !b.cata) { b.cata = .001; b.launched = false; b.state = 'idle'; b.st = 99; } }); break;
 	}
 }
@@ -1141,6 +1182,7 @@ Object.assign(window, {
 	TestTimeout: () => { const b = PickLive(o => o.role !== 'streamer' && !o.to); if (b) { const was = V.timeoutGray; V.timeoutGray = true; OnTimeout(b.plat, b.login, b.uid, 10); V.timeoutGray = was; } },
 	TestBan: () => { const b = PickLive(o => o.role !== 'streamer'); if (b) OnBan(b.plat, b.login, b.uid); },
 	TestIdle: () => blobs.forEach(b => { b.last -= V.sleepDelay * 60 + 1; }),
+	TestPride: () => Pride(Live(), V.prideDuration),
 	TestClear: () => { blobs.length = 0; parts.length = 0; party = 0; quake = 0; },
 	TestReward1: () => TestReward(1), TestReward2: () => TestReward(2), TestReward3: () => TestReward(3), TestReward4: () => TestReward(4)
 });

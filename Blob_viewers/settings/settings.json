@@ -2148,6 +2148,68 @@
 			"group": "Événements du live"
 		},
 		{
+			"id": "prideLook",
+			"label": "Rendu",
+			"type": "select",
+			"defaultValue": "both",
+			"description": "Utilisé par la commande et par l'effet de récompense « Fierté trans »",
+			"options": [
+				{
+					"value": "colors",
+					"label": "Couleurs du drapeau"
+				},
+				{
+					"value": "flag",
+					"label": "Ils portent un drapeau"
+				},
+				{
+					"value": "both",
+					"label": "Les deux"
+				}
+			],
+			"group": "Fierté trans"
+		},
+		{
+			"id": "prideCommandEnabled",
+			"label": "Commande de chat",
+			"type": "checkbox",
+			"defaultValue": true,
+			"description": "Tous les blobs passent aux couleurs du drapeau transgenre",
+			"group": "Fierté trans"
+		},
+		{
+			"id": "prideCommand",
+			"label": "Commande",
+			"type": "text",
+			"defaultValue": "!JK",
+			"showIf": "prideCommandEnabled",
+			"indent": 1,
+			"group": "Fierté trans"
+		},
+		{
+			"id": "prideDuration",
+			"label": "Durée (s)",
+			"type": "number",
+			"defaultValue": 60,
+			"min": 5,
+			"max": 600,
+			"showIf": "prideCommandEnabled",
+			"indent": 1,
+			"group": "Fierté trans"
+		},
+		{
+			"id": "prideCooldown",
+			"label": "Délai entre deux utilisations (s)",
+			"type": "number",
+			"defaultValue": 60,
+			"min": 0,
+			"max": 3600,
+			"showIf": "prideCommandEnabled",
+			"indent": 1,
+			"description": "Évite que la commande soit répétée en boucle dans le chat",
+			"group": "Fierté trans"
+		},
+		{
 			"id": "rewardsEnabled",
 			"label": "Activer les récompenses",
 			"type": "checkbox",
@@ -2207,6 +2269,10 @@
 					"label": "Catapulte"
 				},
 				{
+					"value": "fierte",
+					"label": "Fierté trans"
+				},
+				{
 					"value": "aleatoire",
 					"label": "Aléatoire (un effet au hasard)"
 				}
@@ -2263,6 +2329,7 @@
 							"relooking",
 							"couleur",
 							"catapulte",
+							"fierte",
 							"aleatoire"
 						]
 					}
@@ -2293,6 +2360,7 @@
 							"disco",
 							"geant",
 							"arcenciel",
+							"fierte",
 							"aleatoire"
 						]
 					}
@@ -2352,6 +2420,10 @@
 					"label": "Catapulte"
 				},
 				{
+					"value": "fierte",
+					"label": "Fierté trans"
+				},
+				{
 					"value": "aleatoire",
 					"label": "Aléatoire (un effet au hasard)"
 				}
@@ -2408,6 +2480,7 @@
 							"relooking",
 							"couleur",
 							"catapulte",
+							"fierte",
 							"aleatoire"
 						]
 					}
@@ -2438,6 +2511,7 @@
 							"disco",
 							"geant",
 							"arcenciel",
+							"fierte",
 							"aleatoire"
 						]
 					}
@@ -2497,6 +2571,10 @@
 					"label": "Catapulte"
 				},
 				{
+					"value": "fierte",
+					"label": "Fierté trans"
+				},
+				{
 					"value": "aleatoire",
 					"label": "Aléatoire (un effet au hasard)"
 				}
@@ -2553,6 +2631,7 @@
 							"relooking",
 							"couleur",
 							"catapulte",
+							"fierte",
 							"aleatoire"
 						]
 					}
@@ -2583,6 +2662,7 @@
 							"disco",
 							"geant",
 							"arcenciel",
+							"fierte",
 							"aleatoire"
 						]
 					}
@@ -2642,6 +2722,10 @@
 					"label": "Catapulte"
 				},
 				{
+					"value": "fierte",
+					"label": "Fierté trans"
+				},
+				{
 					"value": "aleatoire",
 					"label": "Aléatoire (un effet au hasard)"
 				}
@@ -2698,6 +2782,7 @@
 							"relooking",
 							"couleur",
 							"catapulte",
+							"fierte",
 							"aleatoire"
 						]
 					}
@@ -2728,6 +2813,7 @@
 							"disco",
 							"geant",
 							"arcenciel",
+							"fierte",
 							"aleatoire"
 						]
 					}
@@ -2847,6 +2933,13 @@
 			"label": "Simuler l'inactivité",
 			"type": "button",
 			"callFunction": "TestIdle",
+			"group": "Test"
+		},
+		{
+			"id": "testPride",
+			"label": "Fierté trans",
+			"type": "button",
+			"callFunction": "TestPride",
 			"group": "Test"
 		},
 		{
