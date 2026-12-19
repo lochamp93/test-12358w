@@ -62,15 +62,13 @@ TIERS.forEach(t => { if (t[3]) LoadImage(t[3]); });
 
 // Configuration dérivée des réglages (recalculée à chaque changement)
 let CFG = {};
-// « Pseudo:#principale:#secondaire, … » vers { pseudo: [principale, secondaire] }
-function ParseImposed(text) {
-	const map = {};
-	String(text || '').split(',').forEach(entry => {
-		const [name, c1, c2] = entry.split(':').map(t => t.trim());
-		if (name && HexToHSL(c1)) map[name.toLowerCase()] = [c1, HexToHSL(c2) ? c2 : ''];
-	});
-	return map;
-}
+// Blague de la commu : ArianeMaybe est crème et brun, pas du rose de son pseudo.
+// Ce n'est pas un réglage : pour l'enlever, supprimer la ligne ci-dessous.
+// (Une récompense « Nouvelle couleur » peut quand même la recolorer pendant le live.)
+const GAG_COLORS = {
+	arianemaybe: ['#eae9ca', '#8c7645']
+};
+function GagColors(b) { return GAG_COLORS[b.login] || GAG_COLORS[String(b.name).toLowerCase()] || null; }
 // Changements gagnés avec les points de chaîne : gardés pour toute la durée du live (même si le blob part et revient)
 const overrides = new Map();
 function Override(b) { return overrides.get(b.key) || {}; }
@@ -92,8 +90,7 @@ function BuildConfig() {
 		stiff: .5 + v.bounciness / 100, act: v.activity / 100,
 		scale: v.blobSize / BASE,
 		ignored: SplitList(v.ignoredUsers),
-		custom: String(v.customColors || '').split(',').map(c => c.trim()).filter(c => HexToHSL(c)),
-		imposed: ParseImposed(v.viewerColors)
+		custom: String(v.customColors || '').split(',').map(c => c.trim()).filter(c => HexToHSL(c))
 	};
 	if (!CFG.shapes.length) CFG.shapes = ['rond'];
 	if (!CFG.heads.length) CFG.heads = ['aucune'];
@@ -139,7 +136,7 @@ function Live() { return blobs.filter(b => !b.ban && !b.leave && !b.dead); }
 // Couleur principale d'un viewer
 function BaseColor(b) {
 	let hex = null;
-	const o = Override(b), imp = CFG.imposed[b.login] || CFG.imposed[String(b.name).toLowerCase()];
+	const o = Override(b), imp = GagColors(b);
 	if (o.color) return HexToHSL(o.color);
 	if (imp) return HexToHSL(imp[0]);
 	if (V.colorSource === 'unique') hex = V.uniqueColor;
@@ -157,9 +154,9 @@ function BaseColor(b) {
 }
 function ApplyColors(b) {
 	[b.hh0, b.ss, b.ll] = BaseColor(b); b.hh = b.hh0;
-	const o = Override(b), imp = CFG.imposed[b.login] || CFG.imposed[String(b.name).toLowerCase()];
+	const o = Override(b), imp = GagColors(b);
 	b.second = o.color ? (o.second || '') : imp ? imp[1] : '';
-	b.exact = !!(o.color || imp);   // couleurs imposées : chaque style les respecte telles quelles
+	b.exact = !!(o.color || imp);   // couleurs gagnées ou du gag : chaque style les respecte telles quelles
 }
 
 // Style d'un viewer selon la répartition choisie
