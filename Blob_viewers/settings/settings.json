@@ -1920,6 +1920,35 @@
 			"group": "Comportement"
 		},
 		{
+			"id": "spawnAnimation",
+			"label": "Arrivée des blobs",
+			"type": "select",
+			"defaultValue": "ciel",
+			"options": [
+				{
+					"value": "ciel",
+					"label": "Ils tombent du ciel"
+				},
+				{
+					"value": "pop",
+					"label": "Ils apparaissent sur place"
+				},
+				{
+					"value": "cote",
+					"label": "Ils débarquent par le côté"
+				},
+				{
+					"value": "catapulte",
+					"label": "Ils sont catapultés depuis le bas"
+				},
+				{
+					"value": "hasard",
+					"label": "Au hasard"
+				}
+			],
+			"group": "Apparition et départ"
+		},
+		{
 			"id": "sleepIdle",
 			"label": "Sieste après inactivité",
 			"type": "checkbox",

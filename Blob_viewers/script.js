@@ -200,13 +200,14 @@ function MakeBlob(u, sky = true) {
 	const b = {
 		key: u.key, login: u.login, uid: u.uid || '', name: u.name, plat: u.plat, role: u.role || 'viewer', rawColor: u.color || '', avatarUrl: u.avatar || '',
 		h, h2, seed: (h % 997) / 97,
-		x: XMIN + 40 + R() * Math.max(10, XMAX - XMIN - 80), y: sky ? -(H / CFG.scale) - R() * 160 : 0, vx: 0, vy: 0,
+		x: XMIN + 40 + R() * Math.max(10, XMAX - XMIN - 80), y: 0, vx: 0, vy: 0,
 		sq: 0, sv: 0, rot: 0, rotV: 0, melt: 0, mt: 0, dir: R() < .5 ? -1 : 1, look: 0, blink: R() * 3,
 		state: 'idle', st: R(), ph: 0, talk: 0, bubble: false, txt: '', grow: 0, giant: 0, rainbow: 0, relook: 0, cata: 0,
 		d: new Float32Array(N), dv: new Float32Array(N), last: NOW, to: 0, ban: 0, alpha: 1, leave: 0, leaveMode: '', sleepy: false, dead: false, p: null, hug: 0
 	};
 	b.S = CFG.scale; b.demo = !!u.demo; if (b.demo) b.avatarAsked = true;
 	ApplyLook(b);
+	if (sky) Arrive(b);
 	blobs.push(b);
 	// Trop de blobs : on fait partir celui qui n'a pas parlé depuis le plus longtemps
 	const live = Live();
@@ -216,12 +217,37 @@ function MakeBlob(u, sky = true) {
 	}
 	return b;
 }
+// Arrivée d'un nouveau blob, selon le réglage « Arrivée des blobs »
+function Arrive(b) {
+	let mode = V.spawnAnimation;
+	if (mode === 'hasard') mode = ['ciel', 'pop', 'cote', 'catapulte'][Math.floor(R() * 4)];
+	const S = CFG.scale;
+	if (mode === 'pop') {
+		// Il apparaît sur place : il grossit d'un coup avec un petit rebond et des étincelles
+		b.appear = .001;
+		for (let k = 0; k < 10; k++) { const a = k / 10 * TAU; P({ x: b.x, y: G - b.r * S, txt: '\u2726', vx: Math.cos(a) * 90 * S, vy: Math.sin(a) * 90 * S - 20, col: HSL(b.hh, b.ss, 80), size: 14 * Math.sqrt(S), life: .8, max: .8 }); }
+	} else if (mode === 'cote') {
+		// Il débarque par le bord le plus proche et sautille jusqu'à sa place
+		const left = b.x < (XMIN + XMAX) / 2;
+		b.enterX = b.x; b.x = left ? XMIN - 60 * S : XMAX + 60 * S; b.dir = left ? 1 : -1;
+	} else if (mode === 'catapulte') {
+		// Il est projeté depuis le bas de l'écran, hors champ, en tournant sur lui-même
+		const target = b.x, h = (H * (.35 + R() * .2)) / S, below = (H - G) / S + 50;
+		b.y = below; b.rising = true;
+		b.vy = -Math.sqrt(2 * 1150 * (h + below));
+		const flight = (-b.vy + Math.sqrt(2 * 1150 * h)) / 1150;
+		b.x = target + (R() < .5 ? -1 : 1) * (80 + R() * 160) * S; b.vx = (target - b.x) / flight;
+		b.spin = (b.vx >= 0 ? 1 : -1) * TAU * 1.2; b.st = 4;
+	} else {
+		b.y = -(H / S) - R() * 160;   // il tombe du ciel
+	}
+}
 function FindBlob(u) {
 	return blobs.find(b => !b.dead && !b.ban && !b.leave && (b.key === u.key || (u.uid && b.uid === u.uid && b.plat === u.plat)));
 }
 function Leave(b, mode) { if (!b.leave) { b.leave = .001; b.leaveMode = mode || V.leaveAnimation; b.dir = b.x < (XMIN + XMAX) / 2 ? -1 : 1; } }
 function Poke(b, f) { for (let i = 0; i < N; i++) b.dv[i] += (R() - .5) * f; }
-function Jump(b, v) { if (b.y >= 0 && !b.to && !b.ban) { b.vy = -v; b.sq = -.3; } }
+function Jump(b, v) { if (b.y >= 0 && !b.rising && !b.to && !b.ban) { b.vy = -v; b.sq = -.3; } }
 function Wake(b) { b.sleepy = false; b.last = NOW; if (b.state === 'dodo') { b.state = 'idle'; b.st = 0; } }
 // Particule (positions en pixels de l'écran)
 function P(o) { parts.push(Object.assign({ vx: 0, vy: -30, life: 1.4, max: 1.4, g: 0, rot: 0, vr: 0, kind: 'txt', s: 4 }, o)); }
@@ -293,6 +319,13 @@ function Update(b, dt, t) {
 		if (V.leaveIdle && idle > V.leaveDelay * 60 && b.role !== 'streamer') Leave(b);
 		else if (V.sleepIdle && idle > V.sleepDelay * 60 && !b.sleepy && b.state !== 'calin' && !b.cata) { b.sleepy = true; b.state = 'dodo'; b.st = 1e9; }
 	}
+	if (b.appear) { b.appear += dt; if (b.appear > .5) { b.appear = 0; Poke(b, 1.2); } }
+	if (b.enterX !== undefined) {
+		b.ph -= dt; if (b.y >= 0 && b.ph <= 0) { b.vy = -200; b.sq = -.25; b.ph = .22; }
+		b.x += b.dir * 300 * dt * b.S; b.state = 'idle'; b.st = 1;
+		if ((b.dir > 0 && b.x >= b.enterX) || (b.dir < 0 && b.x <= b.enterX)) { b.x = b.enterX; b.enterX = undefined; }
+	}
+	if (b.spin && b.y < 0) b.rot += b.spin * dt;   // rotation pendant la catapulte d'arrivée
 	b.st -= dt;
 	if (b.to > 0) {
 		b.to -= dt; b.state = 'to';
@@ -330,7 +363,9 @@ function Update(b, dt, t) {
 	if (!['roule', 'tourne', 'danse'].includes(S) && b.y >= 0 && !b.cata) { const tg = Math.round(b.rot / TAU) * TAU; b.rot += (tg - b.rot) * Math.min(1, dt * 7); }
 	// Physique verticale (unités de dessin)
 	b.vy += 1150 * dt; b.y += b.vy * dt; b.x += b.vx * dt;
-	if (b.y > 0) {
+	if (b.rising && b.vy < 0 && b.y < 0) b.rising = false;   // il a passé le sol en montant
+	if (b.y > 0 && !b.rising) {
+		if (b.spin) { b.spin = 0; b.rot = 0; b.vx = 0; Live().forEach(o => { if (o !== b && Math.abs(o.x - b.x) < 120 * CFG.scale) Jump(o, 200); }); }
 		if (b.vy > 180) { b.sq = .42 * Math.min(1, b.vy / 520); Poke(b, b.vy / 350); }
 		if (b.cata && b.launched) {
 			b.cata = 0; b.launched = false; b.vx = 0; b.st = .5; b.sq = .5; Poke(b, 2.5); b.rot = 0;
@@ -344,7 +379,7 @@ function Update(b, dt, t) {
 	const rig = (b.style === 'pierre' || b.style === 'disco') ? .4 : 1;
 	for (let i = 0; i < N; i++) { b.dv[i] += (-b.d[i] * 180 * CFG.stiff - b.dv[i] * 7) * dt; b.d[i] += b.dv[i] * dt * rig; b.d[i] = Math.max(-.3, Math.min(.3, b.d[i])); }
 	const m = 30 * b.S;
-	if (!b.leave && !b.cata) { if (b.x < XMIN + m) { b.x = XMIN + m; b.dir = 1; } if (b.x > XMAX - m) { b.x = XMAX - m; b.dir = -1; } }
+	if (!b.leave && !b.cata && b.enterX === undefined && !b.rising && !b.spin) { if (b.x < XMIN + m) { b.x = XMIN + m; b.dir = 1; } if (b.x > XMAX - m) { b.x = XMAX - m; b.dir = -1; } }
 }
 
 ////////////
@@ -354,7 +389,8 @@ function Update(b, dt, t) {
 // Mesures du blob en unités de dessin (le sol est en 0, le centre du corps en cy)
 function Metrics(b, t) {
 	const rigid = (b.style === 'pierre' || b.style === 'disco') ? .5 : 1, s = 1 + b.sq * rigid * CFG.soft, m = b.melt;
-	const Rr = b.r * (1 + .45 * Math.min(1, b.grow)) * (b.ban ? 1 + b.ban * .5 : 1), br = b.state === 'dodo' ? 1 + .04 * Math.sin(t * 2.2) : 1;
+	const ap = b.appear ? Math.min(1, b.appear / .5) : 1, pop = ap < 1 ? Math.max(.01, 1 - Math.pow(1 - ap, 3) + Math.sin(ap * PI) * .25) : 1;
+	const Rr = b.r * pop * (1 + .45 * Math.min(1, b.grow)) * (b.ban ? 1 + b.ban * .5 : 1), br = b.state === 'dodo' ? 1 + .04 * Math.sin(t * 2.2) : 1;
 	const syE = s * (1 - .64 * m) * br, sxE = (1 / Math.sqrt(Math.max(.35, s))) * (1 + .8 * m);
 	const ax = b.sh.a[0] * Rr * sxE, ay = b.sh.a[1] * Rr * syE, Rb = b.sh.R(PI / 2), Rt = b.sh.R(-PI / 2);
 	return { R: Rr, ax, ay, cy: -ay * Rb, top: -ay * Rt, bot: ay * Rb, fy: -ay * .12, sep: Math.min(ax * .38, Rr * .42), face: 'std', ink: '#2A2030', post: null };
@@ -893,7 +929,7 @@ function OnChat(u, text, msgId) {
 	const b = Ensure(u);
 	if (b.to) return;   // messages ignorés pendant un timeout
 	Wake(b);
-	if (b.y >= 0) { b.vy = -160; b.sq = -.2; }
+	if (b.y >= 0 && !b.rising) { b.vy = -160; b.sq = -.2; }
 	b.talk = V.bubbleDuration; b.bubble = true; b.txt = String(text || '').replace(/\s+/g, ' ').trim();
 	if (msgId) b.msgIds = (b.msgIds || []).concat(String(msgId)).slice(-20);
 	const cmd = String(V.prideCommand || '').trim().toLowerCase(), msg = b.txt.toLowerCase();
