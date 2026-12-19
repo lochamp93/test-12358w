@@ -383,7 +383,6 @@ function Colors(b) {
 	else if (V.secondColor === 'complementaire') B2 = HSL(b.hh + 180, b.ss - 15, b.ll + 10);
 	else if (V.secondColor === 'fixe') { const f = HexToHSL(V.secondFixed) || [0, 0, 100]; B2 = HSL(f[0], f[1], f[2]); }
 	else B2 = HSL(b.hh + 42, b.ss, b.ll + 10);
-	if (PrideColors(b) && !gr) return { A: TRANS[1], D: '#3A8DB5', B2: TRANS[0], gr, alpha: 1, pride: true };
 	return { A: gr ? HSL(0, 0, 62) : HSL(b.hh, b.ss, b.ll), D: gr ? HSL(0, 0, 35) : HSL(b.hh, b.ss, b.ll - 25), B2, gr, alpha: 1 - V.jelly / 100 };
 }
 function Shine(c, M, a = .55) { if (!V.shine) return; c.fillStyle = `rgba(255,255,255,${a})`; c.beginPath(); c.ellipse(-M.ax * .45, M.top * .6, M.R * .12, M.R * .22, -.5, 0, TAU); c.fill(); }
@@ -410,12 +409,7 @@ function Pattern(c, b, M, K, t) {
 function StdBody(c, b, M, t, lw = 2.5) {
 	const K = Colors(b); EarsBack(c, b, M, K);
 	BodyPath(c, b, M); c.save(); c.globalAlpha *= K.alpha; c.fillStyle = K.A; c.fill(); c.restore();
-	if (K.pride) {
-		c.save(); BodyPath(c, b, M); c.clip();
-		const top = M.top, h = (M.bot - b.y + 2) - top;
-		TRANS.forEach((col, i) => { c.fillStyle = col; c.fillRect(-M.ax * 2, top + h * i / 5, M.ax * 4, h / 5 + .5); });
-		c.restore();
-	} else Pattern(c, b, M, K, t); BodyPath(c, b, M); Stroke(c, K.D, lw); Shine(c, M); EarsFront(c, b, M, K);
+	Pattern(c, b, M, K, t); BodyPath(c, b, M); Stroke(c, K.D, lw); Shine(c, M); EarsFront(c, b, M, K);
 }
 function Poly(c, p) { c.beginPath(); c.moveTo(p[0][0], p[0][1]); for (let i = 1; i < p.length; i++) c.lineTo(p[i][0], p[i][1]); c.closePath(); }
 function Star(c, px, py, s, a) { if (s <= 0) return; c.fillStyle = `rgba(255,255,255,${a})`; c.beginPath(); c.moveTo(px, py - s); c.quadraticCurveTo(px, py, px + s, py); c.quadraticCurveTo(px, py, px, py + s); c.quadraticCurveTo(px, py, px - s, py); c.quadraticCurveTo(px, py, px, py - s); c.fill(); }
@@ -491,8 +485,7 @@ function DrawDisco(c, cut, w, h, R0, hu, sat, t, i) {
 const BONE = '#EDE6D6', BONE_D = '#8F8676', INK = '#15111E';
 // Drapeau transgenre (effet « Fierté trans »)
 const TRANS = ['#5BCEFA', '#F5A9B8', '#FFFFFF', '#F5A9B8', '#5BCEFA'];
-function PrideColors(b) { return b.pride > 0 && V.prideLook !== 'flag'; }
-function PrideFlag(b) { return b.pride > 0 && V.prideLook !== 'colors'; }
+function PrideFlag(b) { return b.pride > 0; }
 function Bone(c, px, py, len, ang, th) { c.save(); c.translate(px, py); c.rotate(ang); c.fillStyle = BONE; c.strokeStyle = BONE_D; c.lineWidth = 1; c.beginPath(); c.rect(-len / 2, -th / 2, len, th); c.fill(); [-1, 1].forEach(d => [-1, 1].forEach(e => { c.beginPath(); c.arc(d * len / 2, e * th * .55, th * .62, 0, TAU); c.fill(); })); c.restore(); }
 
 // Tenues du style Saisonnier
@@ -746,7 +739,6 @@ function DrawBlob(b, t) {
 	x.save(); x.globalAlpha = b.alpha;
 	// Ombre au sol
 	x.fillStyle = `rgba(0,0,0,${.3 / (1 - b.y / 300)})`; x.beginPath(); x.ellipse(b.x, G + 2, Math.max(1, M.ax * S * .95 / (1 - b.y / 400)), M.R * S * .18, 0, 0, TAU); x.fill();
-	const drawStyle = PrideColors(b) && b.style !== 'pixel' ? 'standard' : b.style;
 	if (b.style === 'pixel') {
 		// Corps dessiné en basse résolution puis agrandi sans lissage ; le visage reste net
 		const px = V.pixelSize, size = Math.ceil(b.r * 6 * S / px) + 2, k = S / px;
@@ -758,7 +750,7 @@ function DrawBlob(b, t) {
 		x.imageSmoothingEnabled = true; M.face = 'pix';
 	}
 	x.translate(b.x + sh, footY + M.cy * S); x.scale(S, S); x.rotate(b.rot);
-	if (b.style !== 'pixel') STYLES[drawStyle](x, b, M, t);
+	if (b.style !== 'pixel') STYLES[b.style](x, b, M, t);
 	Face(x, b, M, t); Accessories(x, b, M, t); if (M.post) M.post();
 	x.restore();
 	return M;
@@ -887,7 +879,7 @@ function PrideHearts(dt) {
 			vx: (R() - .5) * 30, vy: -30 - R() * 50 });
 	}
 }
-// Fierté trans : couleurs du drapeau et/ou drapeau brandi pendant la durée choisie
+// Fierté trans : les blobs brandissent le drapeau pendant la durée choisie
 let prideLast = -1e9;
 function Pride(list, duration) {
 	const d = Math.max(1, Number(duration) || 60);

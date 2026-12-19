@@ -2148,28 +2148,6 @@
 			"group": "Événements du live"
 		},
 		{
-			"id": "prideLook",
-			"label": "Rendu",
-			"type": "select",
-			"defaultValue": "flag",
-			"description": "Utilisé par la commande et par l'effet de récompense « Fierté trans »",
-			"options": [
-				{
-					"value": "flag",
-					"label": "Ils brandissent le drapeau"
-				},
-				{
-					"value": "colors",
-					"label": "Couleurs du drapeau"
-				},
-				{
-					"value": "both",
-					"label": "Les deux"
-				}
-			],
-			"group": "Fierté trans"
-		},
-		{
 			"id": "prideHearts",
 			"label": "Petits cœurs pendant l'effet",
 			"type": "checkbox",
@@ -2181,7 +2159,7 @@
 			"label": "Commande de chat",
 			"type": "checkbox",
 			"defaultValue": true,
-			"description": "Tous les blobs passent aux couleurs du drapeau transgenre",
+			"description": "Tous les blobs brandissent le drapeau transgenre",
 			"group": "Fierté trans"
 		},
 		{
