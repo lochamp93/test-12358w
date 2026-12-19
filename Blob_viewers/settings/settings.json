@@ -2,6 +2,7 @@
 	"title": "Blob viewers",
 	"design": "apple",
 	"showLogo": false,
+	"showNuttyLink": false,
 	"checkerPreview": true,
 	"livePreview": true,
 	"compactURL": true,
@@ -2741,6 +2742,20 @@
 			"defaultValue": true,
 			"showIf": "rewardsEnabled",
 			"group": "Points de chaîne"
+		},
+		{
+			"id": "testAddBlob",
+			"label": "Ajouter un blob",
+			"type": "button",
+			"callFunction": "TestAddBlob",
+			"group": "Test"
+		},
+		{
+			"id": "testAddFive",
+			"label": "Ajouter 5 blobs",
+			"type": "button",
+			"callFunction": "TestAddFive",
+			"group": "Test"
 		},
 		{
 			"id": "testMessage",

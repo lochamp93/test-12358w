@@ -1114,7 +1114,20 @@ function SeedDemo() { DEMO.forEach((d, i) => { if (d[2] === 'streamer' && !V.sho
 function DemoTick() { if (!ws.demo) return; const u = RandomDemo(); OnChat(u, DEMO_MSGS[Math.floor(R() * DEMO_MSGS.length)]); Schedule(3 + R() * 4, DemoTick); }
 
 // Fonctions appelées par les boutons de la section Test de la page de paramétrage
+// Nouveau viewer de test : pseudo, plateforme et couleur tirés au hasard ; il tombe du ciel comme un vrai
+const TEST_A = ['Bulle', 'Mochi', 'Kiwi', 'Pixel', 'Tofu', 'Ziggy', 'Cosmo', 'Praline', 'Nougat', 'Pistache', 'Biscotte', 'Gaufre', 'Litchi', 'Myrtille'];
+const TEST_B = ['', '_TV', '42', 'Gamer', '_fr', '777', 'Lol', '_off', 'Twitch', '99'];
+const TEST_COLORS = ['#FF0000', '#0000FF', '#008000', '#B22222', '#FF7F50', '#9ACD32', '#FF4500', '#2E8B57', '#DAA520', '#D2691E', '#5F9EA0', '#1E90FF', '#FF69B4', '#8A2BE2', '#00FF7F'];
+function AddTestBlob(delay = 0) {
+	const plats = ['twitch', 'twitch', 'twitch', 'kick', 'youtube', 'tiktok'], plat = plats[Math.floor(R() * plats.length)];
+	const name = TEST_A[Math.floor(R() * TEST_A.length)] + TEST_B[Math.floor(R() * TEST_B.length)] + (R() < .5 ? Math.floor(R() * 100) : '');
+	const color = (plat === 'twitch' || plat === 'kick') ? TEST_COLORS[Math.floor(R() * TEST_COLORS.length)] : '';
+	Schedule(delay, () => OnChat(User(plat, name, name, { color, demo: true }), DEMO_MSGS[Math.floor(R() * DEMO_MSGS.length)]));
+}
+
 Object.assign(window, {
+	TestAddBlob: () => AddTestBlob(),
+	TestAddFive: () => { for (let i = 0; i < 5; i++) AddTestBlob(i * .35); },
 	TestMessage: () => OnChat(RandomDemo(), DEMO_MSGS[Math.floor(R() * DEMO_MSGS.length)]),
 	TestVip: () => OnChat(DemoUser(5), 'les lunettes, c\'est la classe'),
 	TestMod: () => OnChat(DemoUser(6), 'on reste gentil le chat'),
