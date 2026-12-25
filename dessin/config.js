@@ -3,4 +3,4 @@
  * Exemple : 'https://dessin.mon-compte.workers.dev'
  * Tant que ce champ est vide, le bouton « Copier le lien » est masqué.
  */
-window.DESSIN_API = '';
+window.DESSIN_API = 'https://dessin.lochamp.workers.dev';
