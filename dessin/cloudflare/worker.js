@@ -1,18 +1,35 @@
 /*
- * Hébergement des dessins (Cloudflare Workers + KV, offre gratuite).
+ * Hébergement des dessins et des captures ShareX (Cloudflare Workers + KV, offre gratuite).
  *
- * POST /            corps = image PNG, renvoie { url }
+ * POST /            dessin envoyé par la page (PNG), renvoie { url }
+ * POST /capture     capture envoyée par ShareX (en-tête Authorization = CLE_SHAREX), renvoie { url }
  * GET  /<id>.png    renvoie l'image
  *
  * Liaison KV à créer dans le Worker : nom de variable DESSINS.
- * Les dessins sont supprimés automatiquement au bout de 7 jours.
+ * Pour ShareX : secret CLE_SHAREX (mot de passe au choix, jamais écrit dans ce fichier).
+ * Dessins supprimés au bout de 7 jours, captures au bout de 90 jours.
  */
 const SITES = ['https://lochamp93.github.io'];	// pages autorisées à envoyer un dessin
 const KEEP_DAYS = 7;
 const MAX_BYTES = 2 * 1024 * 1024;	// 2 Mo
 const MAX_PER_HOUR = 30;			// dessins par personne et par heure
 
+const CAPTURE_KEEP_DAYS = 90;
+const CAPTURE_MAX_BYTES = 20 * 1024 * 1024;	// 20 Mo (KV accepte 25 Mo au plus)
+
+const TYPES = { png: 'image/png', jpg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp' };
 const PNG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+
+// Format réel de l'image, d'après ses premiers octets
+function imageType(body) {
+	const b = new Uint8Array(body.slice(0, 12));
+	const text = String.fromCharCode(...b);
+	if (b.length >= 8 && PNG.every((n, i) => b[i] === n)) return 'png';
+	if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'jpg';
+	if (text.startsWith('GIF8')) return 'gif';
+	if (text.startsWith('RIFF') && text.slice(8, 12) === 'WEBP') return 'webp';
+	return '';
+}
 
 function randomId() {
 	const chars = 'abcdefghijkmnpqrstuvwxyz23456789';
@@ -44,6 +61,18 @@ async function save(request, env, reply) {
 	return reply({ url: `${new URL(request.url).origin}/${id}.png` }, 201);
 }
 
+async function saveCapture(request, env, reply) {
+	if (!env.CLE_SHAREX || request.headers.get('Authorization') !== env.CLE_SHAREX) return reply({ error: 'Clé ShareX incorrecte.' }, 401);
+	if (Number(request.headers.get('Content-Length')) > CAPTURE_MAX_BYTES) return reply({ error: 'La capture est trop lourde.' }, 413);
+	const body = await request.arrayBuffer();
+	if (body.byteLength > CAPTURE_MAX_BYTES) return reply({ error: 'La capture est trop lourde.' }, 413);
+	const type = imageType(body);
+	if (!type) return reply({ error: 'Seules les images sont acceptées.' }, 415);
+	const name = `${randomId()}.${type}`;
+	await env.DESSINS.put('capture:' + name, body, { expirationTtl: CAPTURE_KEEP_DAYS * 86400 });
+	return reply({ url: `${new URL(request.url).origin}/${name}` }, 201);
+}
+
 export default {
 	async fetch(request, env) {
 		const origin = request.headers.get('Origin') || '';
@@ -62,18 +91,24 @@ export default {
 			catch (e) { return reply({ error: 'L’hébergement des dessins est indisponible pour le moment.' }, 503); }
 		}
 
-		const match = pathname.match(/^\/([a-z0-9]{12})\.png$/);
+		if (request.method === 'POST' && pathname === '/capture') {
+			try { return await saveCapture(request, env, reply); }
+			catch (e) { return reply({ error: 'L’hébergement est indisponible pour le moment.' }, 503); }
+		}
+
+		const match = pathname.match(/^\/([a-z0-9]{12})\.(png|jpg|gif|webp)$/);
 		if (match && (request.method === 'GET' || request.method === 'HEAD')) {
-			const image = await env.DESSINS.get('dessin:' + match[1], 'arrayBuffer');
+			const image = (match[2] === 'png' && await env.DESSINS.get('dessin:' + match[1], 'arrayBuffer'))
+				|| await env.DESSINS.get(`capture:${match[1]}.${match[2]}`, 'arrayBuffer');
 			if (image) return new Response(request.method === 'HEAD' ? null : image, {
 				headers: {
-					'Content-Type': 'image/png',
+					'Content-Type': TYPES[match[2]],
 					'Cache-Control': 'public, max-age=86400',
 					'Access-Control-Allow-Origin': '*',
 					'X-Content-Type-Options': 'nosniff',
 				},
 			});
 		}
-		return new Response('Dessin introuvable', { status: 404 });
+		return new Response('Image introuvable', { status: 404 });
 	},
 };
