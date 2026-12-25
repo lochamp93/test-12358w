@@ -317,6 +317,75 @@ html.apple .switch input:checked + .slider { background: var(--ui-green); }
 html.apple .switch input:checked + .slider:before { transform: translateX(22px); }
 html.apple .switch input:focus-visible + .slider { box-shadow: 0 0 0 3px var(--ui-accent-soft); }
 
+/* ---------- Slider (iOS 27) ----------
+   Rail de 6 px, curseur de 38 x 24 px, en verre pendant l'appui.
+   --value : position de 0 à 1, tenue à jour par la page (remplissage bleu). */
+
+html.apple {
+	--ui-slider-track: rgba(120, 120, 120, 0.2);
+	--ui-slider-shadow: 0 0.5px 4px rgba(0, 0, 0, 0.12), 0 6px 13px rgba(0, 0, 0, 0.12);
+	--ui-slider-glass: inset 0 0 0 0.5px rgba(0, 0, 0, 0.12), inset 0 2px 3px -1px rgba(255, 255, 255, 0.9), inset 0 -2px 3px -1px rgba(0, 0, 0, 0.14), 0 3px 8px rgba(0, 0, 0, 0.16);
+}
+
+html.apple[data-scheme="dark"] {
+	--ui-slider-track: rgba(120, 120, 128, 0.36);
+	--ui-slider-glass: inset 0 0 0 0.5px rgba(255, 255, 255, 0.3), inset 0 2px 3px -1px rgba(255, 255, 255, 0.55), inset 0 -2px 3px -1px rgba(255, 255, 255, 0.3), 0 3px 8px rgba(0, 0, 0, 0.4);
+}
+
+html.apple input[type="range"] {
+	-webkit-appearance: none;
+	appearance: none;
+	height: 44px;
+	margin: 0;
+	padding: 0;
+	background: none;
+	box-shadow: none;
+	outline: none;
+	cursor: pointer;
+	touch-action: none;
+	/* Le remplissage s'arrête au centre du curseur */
+	--fill: calc(19px + (100% - 38px) * var(--value, 0));
+}
+
+html.apple input[type="range"]::-webkit-slider-runnable-track {
+	height: 6px;
+	border-radius: 3px;
+	background: linear-gradient(to right, var(--ui-accent) var(--fill), var(--ui-slider-track) var(--fill));
+}
+html.apple input[type="range"]::-moz-range-track { height: 6px; border-radius: 3px; background: var(--ui-slider-track); }
+html.apple input[type="range"]::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--ui-accent); }
+
+html.apple input[type="range"]::-webkit-slider-thumb {
+	-webkit-appearance: none;
+	width: 38px;
+	height: 24px;
+	margin-top: -9px;
+	border: none;
+	border-radius: 100px;
+	background: #fff;
+	box-shadow: var(--ui-slider-shadow);
+	transition: transform 0.2s cubic-bezier(.3, .7, .4, 1), background 0.15s, box-shadow 0.15s;
+}
+html.apple input[type="range"]::-moz-range-thumb {
+	width: 38px;
+	height: 24px;
+	border: none;
+	border-radius: 100px;
+	background: #fff;
+	box-shadow: var(--ui-slider-shadow);
+	transition: transform 0.2s cubic-bezier(.3, .7, .4, 1), background 0.15s, box-shadow 0.15s;
+}
+
+/* Appui : le curseur grandit et devient transparent */
+html.apple input[type="range"]:active:not(:disabled)::-webkit-slider-thumb { transform: scale(1.55); background: rgba(255, 255, 255, 0.09); box-shadow: var(--ui-slider-glass); }
+html.apple input[type="range"]:active:not(:disabled)::-moz-range-thumb { transform: scale(1.55); background: rgba(255, 255, 255, 0.09); box-shadow: var(--ui-slider-glass); }
+
+html.apple input[type="range"]:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
+html.apple input[type="range"]:focus-visible::-moz-range-thumb { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
+html.apple input[type="range"]:active::-webkit-slider-thumb { outline: none; }
+html.apple input[type="range"]:active::-moz-range-thumb { outline: none; }
+html.apple input[type="range"]:disabled { opacity: 0.4; cursor: default; }
+
 /* ---------- Bouton clair / sombre ---------- */
 
 html.apple [data-scheme-toggle] svg { width: 20px; height: 20px; fill: currentColor; stroke: none; }

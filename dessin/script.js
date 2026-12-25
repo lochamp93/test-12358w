@@ -292,12 +292,18 @@ sheet.addEventListener('pointerleave', () => { cursor.hidden = true; });
 
 /* ---------- Outils et couleurs ---------- */
 
+// Remplissage du slider (voir -common/styles/apple.css)
+function fillSlider() {
+	const s = $('size');
+	s.style.setProperty('--value', (s.value - s.min) / (s.max - s.min));
+}
+
 function setTool(tool) {
 	state.tool = tool;
 	document.querySelectorAll('[data-tool]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.tool === tool));
 	const sized = tool in state.sizes;
 	$('size').disabled = !sized;
-	if (sized) $('size').value = state.sizes[tool];
+	if (sized) { $('size').value = state.sizes[tool]; fillSlider(); }
 	cursor.hidden = true;
 	sheet.classList.remove('sized');
 }
@@ -449,7 +455,7 @@ $('linkCopy').addEventListener('click', async () => {
 	try { await navigator.clipboard.writeText($('linkField').value); showCopied(); }
 	catch (e) { $('linkField').focus(); }
 });
-$('size').addEventListener('input', () => { state.sizes[state.tool] = Number($('size').value); });
+$('size').addEventListener('input', () => { fillSlider(); state.sizes[state.tool] = Number($('size').value); });
 $('format').addEventListener('change', () => { state.format = $('format').value; setFormat(); changed(); });
 $('background').addEventListener('change', () => { state.background = $('background').value; setBackground(); changed(); });
 bindColor($('color'), $('colorHex'), setColor);
