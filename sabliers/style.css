@@ -7,9 +7,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: transparent;
 	position: absolute;
 	left: 50%;
 	top: 50%;
-	width: 1000px;
+	width: var(--stage-w);
 	height: var(--stage-h);
-	margin: calc(var(--stage-h) / -2) 0 0 -500px;
+	margin: calc(var(--stage-h) / -2) 0 0 calc(var(--stage-w) / -2);
 	transform: scale(var(--scale, 1)) translateY(0);
 	opacity: 1;
 	transition: opacity .5s, transform .6s cubic-bezier(.3, .8, .3, 1);
@@ -57,4 +57,18 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: transparent;
 	15% { opacity: .95; transform: translateY(0); }
 	70% { opacity: .95; }
 	100% { opacity: 0; transform: translateY(120px); }
+}
+
+/* ---------- Style Minimaliste : blasons et points ---------- */
+
+.minimal .house { width: 120px; }
+.minimal .house canvas, .minimal .crown { display: none; }
+.minimal .plate { top: 32px; left: 0; right: 0; }
+.minimal .plate img { margin-bottom: 6px; }
+.minimal .score { position: relative; z-index: 1; } /* au-dessus du halo */
+.plate img.glow { animation: glow 2.2s ease-out; }
+@keyframes glow {
+	0%, 100% { box-shadow: 0 0 0 0 transparent; transform: none; }
+	14% { box-shadow: 0 0 5px 2px var(--glow), 0 0 16px 6px var(--glow), 0 0 32px 10px var(--glow); transform: scale(1.07); }
+	50% { box-shadow: 0 0 4px 1px var(--glow), 0 0 12px 4px var(--glow), 0 0 24px 7px var(--glow); transform: scale(1.02); }
 }

@@ -28,6 +28,8 @@ function Build() {
 	});
 }
 
+const IsMinimal = () => ws.values.theme === 'minimal';
+
 function ApplySettings() {
 	const s = ws.values;
 	const font = String(s.font || '').trim().replace(/["']/g, '');
@@ -35,21 +37,27 @@ function ApplySettings() {
 	set('--font', font ? `"${font}"` : '"Cormorant Garamond"');
 	set('--size', `${s.fontSize}px`);
 	set('--text', s.textColor);
-	stageEl.classList.toggle('no-stone', !s.stone);
+	const minimal = IsMinimal();
+	stageEl.classList.toggle('minimal', minimal);
+	stageEl.classList.toggle('no-stone', minimal || !s.stone);
 
 	// Hauteur de la scène selon ce qui est affiché sous les sabliers
-	const plate = (s.showCrest ? 78 : 0) + (s.showName ? s.fontSize * 1.12 : 0) + (s.showScore ? s.fontSize * 1.52 : 0);
-	const height = Math.round(plate ? 658 + plate + 24 : 660);
+	const crest = minimal || s.showCrest, name = !minimal && s.showName, score = minimal || s.showScore;
+	const plate = (crest ? 78 : 0) + (name ? s.fontSize * 1.12 : 0) + (score ? s.fontSize * 1.52 : 0);
+	const width = minimal ? 520 : 1000; // Minimaliste : blasons et points seuls, avec la place du halo
+	const height = Math.round(minimal ? plate + 64 : plate ? 658 + plate + 24 : 660);
+	set('--stage-w', `${width}px`);
+	stageEl.dataset.w = width;
 	set('--stage-h', `${height}px`);
 	stageEl.dataset.h = height;
 	const stone = document.getElementById('stone');
-	if (s.stone && stone.dataset.h !== String(height)) { stone.dataset.h = height; stone.innerHTML = StoneSVG(height); }
-	Maisons.IDS.forEach(id => {
+	if (!minimal && s.stone && stone.dataset.h !== String(height)) { stone.dataset.h = height; stone.innerHTML = StoneSVG(height); }
+	Maisons.IDS.forEach((id, i) => {
 		const el = houses[id].el;
-		el.querySelector('.plate img').hidden = !s.showCrest;
-		el.querySelector('.plate img').style.display = s.showCrest ? '' : 'none';
-		el.querySelector('.name').style.display = s.showName ? '' : 'none';
-		el.querySelector('.score').style.display = s.showScore ? '' : 'none';
+		el.style.left = `${minimal ? 20 + i * 120 : 48 + i * 232}px`;
+		el.querySelector('.plate img').style.display = crest ? '' : 'none';
+		el.querySelector('.name').style.display = name ? '' : 'none';
+		el.querySelector('.score').style.display = score ? '' : 'none';
 	});
 	Fit();
 	Render(false);
@@ -58,7 +66,7 @@ function ApplySettings() {
 
 // La scène remplit la source OBS ; les sabliers sont dessinés à la taille réelle (nets en 1440p)
 function Fit() {
-	const scale = Math.min(innerWidth / 1000, innerHeight / Number(stageEl.dataset.h || 800)) || 1;
+	const scale = Math.min(innerWidth / Number(stageEl.dataset.w || 1000), innerHeight / Number(stageEl.dataset.h || 800)) || 1;
 	stageEl.style.setProperty('--scale', scale);
 	const res = Math.max(0.5, Math.min(3, scale * (window.devicePixelRatio || 1)));
 	Maisons.IDS.forEach(id => houses[id].glass.setLook(Colors()[id][0], res));
@@ -78,8 +86,8 @@ function Render(animated) {
 	const leaders = Maisons.IDS.filter(id => points[id] === max);
 	Maisons.IDS.forEach(id => {
 		const h = houses[id];
-		h.glass.setFill(s.fill === 'leader' ? (max ? points[id] / max : 0) : points[id] / s.goal, animated && s.gems);
-		h.el.classList.toggle('leader', s.crown && max > 0 && leaders.length === 1 && leaders[0] === id);
+		h.glass.setFill(s.fill === 'leader' ? (max ? points[id] / max : 0) : points[id] / s.goal, animated && s.gems && !IsMinimal());
+		h.el.classList.toggle('leader', s.crown && !IsMinimal() && max > 0 && leaders.length === 1 && leaders[0] === id);
 		CountTo(h, points[id], animated);
 	});
 	shown = { ...points };
@@ -98,6 +106,15 @@ function CountTo(h, value, animated) {
 	h.raf = requestAnimationFrame(step);
 }
 
+// Minimaliste : halo aux couleurs du blason quand les points changent
+function Glow(id) {
+	const img = houses[id].el.querySelector('.plate img');
+	img.style.setProperty('--glow', Maisons.readable(CREST_COLORS[id], '#26262a', 3.4));
+	img.classList.remove('glow');
+	void img.offsetWidth; // relance l'animation
+	img.classList.add('glow');
+}
+
 function FloatDelta(id, delta) {
 	const el = document.createElement('div');
 	el.className = 'delta' + (delta < 0 ? ' minus' : '');
@@ -114,7 +131,8 @@ function Update() {
 	const hidden = stageEl.classList.contains('hidden');
 	UpdateVisibility(true);
 	const play = () => {
-		if (ws.values.floating) Maisons.IDS.forEach(id => { const d = Points()[id] - before[id]; if (d) FloatDelta(id, d); });
+		if (IsMinimal()) Maisons.IDS.forEach(id => { if (Points()[id] !== before[id]) Glow(id); });
+		else if (ws.values.floating) Maisons.IDS.forEach(id => { const d = Points()[id] - before[id]; if (d) FloatDelta(id, d); });
 		Render(true);
 	};
 	shown = { ...points }; // un second changement pendant l'entrée repart de ces valeurs

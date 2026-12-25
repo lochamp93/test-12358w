@@ -80,6 +80,24 @@
 			}
 		},
 		{
+			"id": "theme",
+			"label": "Style",
+			"description": "",
+			"type": "select",
+			"defaultValue": "sabliers",
+			"options": [
+				{
+					"value": "sabliers",
+					"label": "Sabliers"
+				},
+				{
+					"value": "minimal",
+					"label": "Minimaliste"
+				}
+			],
+			"group": "Style"
+		},
+		{
 			"id": "command",
 			"label": "Commande",
 			"description": "!points serpentard 10, !points @pseudo -5, ou !points seul pour les scores",
@@ -137,7 +155,11 @@
 					"label": "Maison en tête"
 				}
 			],
-			"group": "Sabliers"
+			"group": "Sabliers",
+			"showIf": {
+				"id": "theme",
+				"value": "sabliers"
+			}
 		},
 		{
 			"id": "goal",
@@ -151,6 +173,66 @@
 			"showIf": {
 				"id": "fill",
 				"value": "goal"
+			}
+		},
+		{
+			"id": "stone",
+			"label": "Support en pierre",
+			"description": "",
+			"type": "checkbox",
+			"defaultValue": true,
+			"group": "Sabliers",
+			"showIf": {
+				"id": "theme",
+				"value": "sabliers"
+			}
+		},
+		{
+			"id": "showCrest",
+			"label": "Blason",
+			"description": "",
+			"type": "checkbox",
+			"defaultValue": true,
+			"group": "Sabliers",
+			"showIf": {
+				"id": "theme",
+				"value": "sabliers"
+			}
+		},
+		{
+			"id": "showName",
+			"label": "Nom de la maison",
+			"description": "",
+			"type": "checkbox",
+			"defaultValue": true,
+			"group": "Sabliers",
+			"showIf": {
+				"id": "theme",
+				"value": "sabliers"
+			}
+		},
+		{
+			"id": "showScore",
+			"label": "Score",
+			"description": "",
+			"type": "checkbox",
+			"defaultValue": true,
+			"group": "Sabliers",
+			"showIf": {
+				"id": "theme",
+				"value": "sabliers"
+			}
+		},
+		{
+			"id": "crown",
+			"label": "Couronne sur la maison en tête",
+			"description": "",
+			"type": "checkbox",
+			"defaultValue": false,
+			"group": "Sabliers",
+			"showIf": {
+				"id": "theme",
+				"value": "sabliers"
 			}
 		},
 		{
@@ -169,7 +251,7 @@
 					"label": "À chaque changement"
 				}
 			],
-			"group": "Sabliers"
+			"group": "Affichage"
 		},
 		{
 			"id": "displayDuration",
@@ -179,61 +261,25 @@
 			"defaultValue": 8,
 			"min": 2,
 			"max": 120,
-			"group": "Sabliers",
+			"group": "Affichage",
 			"showIf": {
 				"id": "display",
 				"value": "change"
 			}
 		},
 		{
-			"id": "stone",
-			"label": "Support en pierre",
-			"description": "",
-			"type": "checkbox",
-			"defaultValue": true,
-			"group": "Sabliers"
-		},
-		{
-			"id": "showCrest",
-			"label": "Blason",
-			"description": "",
-			"type": "checkbox",
-			"defaultValue": true,
-			"group": "Sabliers"
-		},
-		{
-			"id": "showName",
-			"label": "Nom de la maison",
-			"description": "",
-			"type": "checkbox",
-			"defaultValue": true,
-			"group": "Sabliers"
-		},
-		{
-			"id": "showScore",
-			"label": "Score",
-			"description": "",
-			"type": "checkbox",
-			"defaultValue": true,
-			"group": "Sabliers"
-		},
-		{
-			"id": "crown",
-			"label": "Couronne sur la maison en tête",
-			"description": "",
-			"type": "checkbox",
-			"defaultValue": false,
-			"group": "Sabliers"
-		},
-		{
 			"id": "font",
 			"label": "Police",
-			"description": "Vide : police du décor",
+			"description": "Vide : police du widget",
 			"type": "font",
 			"defaultValue": "",
 			"group": "Texte",
 			"showIf": {
 				"any": [
+					{
+						"id": "theme",
+						"value": "minimal"
+					},
 					"showName",
 					"showScore"
 				]
@@ -250,6 +296,10 @@
 			"group": "Texte",
 			"showIf": {
 				"any": [
+					{
+						"id": "theme",
+						"value": "minimal"
+					},
 					"showName",
 					"showScore"
 				]
@@ -264,6 +314,10 @@
 			"group": "Texte",
 			"showIf": {
 				"any": [
+					{
+						"id": "theme",
+						"value": "minimal"
+					},
 					"showName",
 					"showScore"
 				]
@@ -275,7 +329,11 @@
 			"description": "",
 			"type": "checkbox",
 			"defaultValue": true,
-			"group": "Animations"
+			"group": "Animations",
+			"showIf": {
+				"id": "theme",
+				"value": "sabliers"
+			}
 		},
 		{
 			"id": "floating",
@@ -283,7 +341,11 @@
 			"description": "« +10 » qui s’élève au-dessus du sablier",
 			"type": "checkbox",
 			"defaultValue": true,
-			"group": "Animations"
+			"group": "Animations",
+			"showIf": {
+				"id": "theme",
+				"value": "sabliers"
+			}
 		},
 		{
 			"id": "animIn",

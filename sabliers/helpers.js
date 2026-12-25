@@ -229,3 +229,6 @@ class Hourglass {
 		[-1, 1].forEach(s => { metal(s * (half + 1), 32, 11); metal(s * (half + 10), 18, 9); metal(s * (half + 18), 8, 8); });
 	}
 }
+
+// Couleur de fond de chaque blason (halo du style Minimaliste)
+const CREST_COLORS = { gryffondor: '#feb447', serpentard: '#adcfda', serdaigle: '#06227b', poufsouffle: '#212028' };
