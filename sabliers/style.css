@@ -66,9 +66,10 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: transparent;
 .minimal .plate { top: 32px; left: 0; right: 0; }
 .minimal .plate img { margin-bottom: 6px; }
 .minimal .score { position: relative; z-index: 1; } /* au-dessus du halo */
-.plate img.glow { animation: glow 2.2s ease-out; }
+.plate img.glow { --zoom: 1.12; animation: glow 1.8s ease-out; }
+.plate img.glow-down { --zoom: .86; animation: glow 1.8s ease-out; }
 @keyframes glow {
 	0%, 100% { box-shadow: 0 0 0 0 transparent; transform: none; }
-	14% { box-shadow: 0 0 5px 2px var(--glow), 0 0 16px 6px var(--glow), 0 0 32px 10px var(--glow); transform: scale(1.07); }
-	50% { box-shadow: 0 0 4px 1px var(--glow), 0 0 12px 4px var(--glow), 0 0 24px 7px var(--glow); transform: scale(1.02); }
+	18% { box-shadow: 0 0 12px 1px color-mix(in srgb, var(--glow) 65%, transparent); transform: scale(var(--zoom)); }
+	45% { box-shadow: 0 0 10px 0 color-mix(in srgb, var(--glow) 45%, transparent); transform: none; }
 }

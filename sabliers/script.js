@@ -106,13 +106,13 @@ function CountTo(h, value, animated) {
 	h.raf = requestAnimationFrame(step);
 }
 
-// Minimaliste : halo aux couleurs du blason quand les points changent
-function Glow(id) {
+// Minimaliste : léger halo aux couleurs du blason ; il grossit quand la maison gagne des points, rétrécit quand elle en perd
+function Glow(id, up) {
 	const img = houses[id].el.querySelector('.plate img');
 	img.style.setProperty('--glow', Maisons.readable(CREST_COLORS[id], '#26262a', 3.4));
-	img.classList.remove('glow');
+	img.classList.remove('glow', 'glow-down');
 	void img.offsetWidth; // relance l'animation
-	img.classList.add('glow');
+	img.classList.add(up ? 'glow' : 'glow-down');
 }
 
 function FloatDelta(id, delta) {
@@ -131,7 +131,7 @@ function Update() {
 	const hidden = stageEl.classList.contains('hidden');
 	UpdateVisibility(true);
 	const play = () => {
-		if (IsMinimal()) Maisons.IDS.forEach(id => { if (Points()[id] !== before[id]) Glow(id); });
+		if (IsMinimal()) Maisons.IDS.forEach(id => { const d = Points()[id] - before[id]; if (d) Glow(id, d > 0); });
 		else if (ws.values.floating) Maisons.IDS.forEach(id => { const d = Points()[id] - before[id]; if (d) FloatDelta(id, d); });
 		Render(true);
 	};

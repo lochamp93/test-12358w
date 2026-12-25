@@ -10,7 +10,7 @@ const Maisons = (function () {
 	const NAMES = { gryffondor: 'Gryffondor', serpentard: 'Serpentard', serdaigle: 'Serdaigle', poufsouffle: 'Poufsouffle' };
 	const BASE = document.currentScript.src.replace(/utils\/maisons\.js.*$/, '');
 
-	const crest = (house) => `${BASE}resources/maisons/${house}.png`;
+	const crest = (house) => `${BASE}resources/maisons/${house}.svg`;
 
 	function parse(raw) {
 		let d = raw;

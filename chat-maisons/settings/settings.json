@@ -204,7 +204,7 @@
 			"type": "number",
 			"defaultValue": 32,
 			"min": 10,
-			"max": 72,
+			"max": 200,
 			"group": "Maisons",
 			"showIf": "showCrest"
 		},
