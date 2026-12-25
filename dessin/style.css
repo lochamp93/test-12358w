@@ -24,9 +24,35 @@ html.apple h1 { flex: 1; margin: 0; font: 700 28px/44px var(--ui-font-display); 
 html.apple #options select { font-weight: 400; text-align: left; text-align-last: left; }
 #backgroundFields { display: flex; align-items: center; gap: 8px; }
 
-#linkRow { display: flex; gap: 8px; }
-#linkField { flex: 1; min-width: 0; -webkit-user-select: text; user-select: text; }
-#message { margin: 0; font-size: 15px; color: var(--ui-red); }
+/* ---------- Bulle de confirmation ---------- */
+#toast {
+	position: fixed;
+	z-index: 10;
+	top: calc(max(12px, env(safe-area-inset-top)) + 56px);
+	left: 50%;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	width: max-content;
+	max-width: calc(100% - 32px);
+	min-height: 40px;
+	padding: 8px 18px;
+	border-radius: 20px;
+	font-size: 15px;
+	font-weight: 500;
+	background: var(--ui-glass);
+	box-shadow: var(--ui-glass-shadow);
+	backdrop-filter: blur(20px) saturate(180%);
+	-webkit-backdrop-filter: blur(20px) saturate(180%);
+	opacity: 0;
+	visibility: hidden;
+	pointer-events: none;
+	transform: translate(-50%, -8px);
+	transition: opacity 0.2s, transform 0.2s, visibility 0.2s;
+}
+#toast.visible { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+#toast.action { pointer-events: auto; cursor: pointer; color: var(--ui-accent); }
+#toast svg { flex-shrink: 0; width: 14px; height: 14px; fill: currentColor; }
 
 /* ---------- Feuille ---------- */
 #stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
@@ -99,8 +125,8 @@ html.apple button:focus-visible { outline: 2px solid var(--ui-accent); outline-o
 
 /* Téléphone à l'horizontale : outils sur le côté */
 @media (max-height: 480px) and (orientation: landscape) {
-	body { display: grid; grid-template: "h t" auto "o t" auto "l t" auto "m t" auto "s t" 1fr / 1fr 356px; gap: 4px 12px; padding-top: 6px; padding-bottom: 6px; }
-	header { grid-area: h; } #options { grid-area: o; } #linkRow { grid-area: l; } #message { grid-area: m; } #stage { grid-area: s; }
+	body { display: grid; grid-template: "h t" auto "o t" auto "s t" 1fr / 1fr 356px; gap: 4px 12px; padding-top: 6px; padding-bottom: 6px; }
+	header { grid-area: h; } #options { grid-area: o; } #stage { grid-area: s; }
 	#toolbar { grid-area: t; width: 356px; }
 }
 

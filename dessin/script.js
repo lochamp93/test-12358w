@@ -157,8 +157,6 @@ function fitSheet() {
 
 function changed() {
 	sentUrl = '';
-	$('linkRow').hidden = true;
-	$('message').hidden = true;
 	refreshButtons();
 	try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ ops, format: state.format, background: state.background, backgroundColor: state.backgroundColor })); } catch (e) { }
 }
@@ -389,22 +387,29 @@ async function upload() {
 	return data.url;
 }
 
-function showCopied() {
-	const button = $('linkButton'), copy = $('linkCopy');
-	button.textContent = 'Lien copié';
-	copy.innerHTML = UIIcon('checkmark');
-	clearTimeout(showCopied.timer);
-	showCopied.timer = setTimeout(() => {
-		button.textContent = 'Copier le lien';
-		copy.innerHTML = UIIcon('document.on.document');
-	}, 2000);
+// Bulle qui flotte quelques secondes par-dessus la page. Avec action, elle est cliquable.
+function toast(text, icon, action) {
+	const box = $('toast');
+	box.innerHTML = icon ? UIIcon(icon) : '';
+	box.append(text);
+	box.classList.toggle('action', !!action);
+	box.onclick = action || null;
+	box.classList.add('visible');
+	clearTimeout(toast.timer);
+	toast.timer = setTimeout(hideToast, action ? 10000 : icon ? 2000 : 5000);
 }
+
+function hideToast() {
+	$('toast').classList.remove('visible', 'action');
+	$('toast').onclick = null;
+}
+
+const linkCopied = () => toast('Lien copié', 'checkmark');
 
 async function copyLink() {
 	if (sending || isEmpty()) return;
 	sending = true;
 	refreshButtons();
-	$('message').hidden = true;
 	const version = ops.length + JSON.stringify([ops[ops.length - 1], state.format, state.background, state.backgroundColor]);
 	const pending = upload();
 	// Safari exige que la copie démarre pendant le clic : on lui donne la promesse du lien
@@ -421,12 +426,12 @@ async function copyLink() {
 		if (!ok) ok = await navigator.clipboard.writeText(url).then(() => true, () => false);
 		// Dessin modifié pendant l'envoi : le lien affiché reste celui de la version envoyée
 		if (version === ops.length + JSON.stringify([ops[ops.length - 1], state.format, state.background, state.backgroundColor])) sentUrl = url;
-		$('linkField').value = url;
-		$('linkRow').hidden = false;
-		if (ok) showCopied();
+		if (ok) linkCopied();
+		// Copie refusée par le navigateur : un appui sur la bulle relance la copie
+		else toast('Appuyez ici pour copier le lien', 'document.on.document', () =>
+			navigator.clipboard.writeText(url).then(linkCopied, () => { hideToast(); prompt('Lien du dessin', url); }));
 	} catch (e) {
-		$('message').textContent = e.message;
-		$('message').hidden = false;
+		toast(e.message);
 	}
 	sending = false;
 	refreshButtons();
@@ -464,11 +469,6 @@ $('redoButton').addEventListener('click', redo);
 $('clearButton').addEventListener('click', () => { const op = { t: 'clear' }; applyOp(op); commit(op); });
 $('downloadButton').addEventListener('click', download);
 $('linkButton').addEventListener('click', copyLink);
-$('linkField').addEventListener('focus', (e) => e.target.select());
-$('linkCopy').addEventListener('click', async () => {
-	try { await navigator.clipboard.writeText($('linkField').value); showCopied(); }
-	catch (e) { $('linkField').focus(); }
-});
 $('size').addEventListener('input', () => { fillSlider(); state.sizes[state.tool] = Number($('size').value); });
 $('format').addEventListener('change', () => { state.format = $('format').value; setFormat(); changed(); });
 $('background').addEventListener('change', () => { state.background = $('background').value; setBackground(); changed(); });
