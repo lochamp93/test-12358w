@@ -34,19 +34,6 @@ let stroke = null;		// trait en cours
 let sentUrl = '';		// lien du dessin actuel, s'il a déjà été envoyé
 let sending = false;
 
-/* ---------- Icônes ---------- */
-
-// Provisoires : à remplacer par les symboles SF quand ils seront dans -common/resources/icons
-const line = (d) => `<svg class="line" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-const TOOL_ICONS = {
-	pen: line('M4 20l1.2-4.6L16.6 4a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8 4 20zM14.5 6.1l3.4 3.4'),
-	highlighter: line('M9 13.5L16.5 4l4 3.4-8 9.1-3.5-3zM9 13.5l-1.2 3.3 2 1.7 2.7-2M7.8 16.8L5 20h3.6l1.2-1.5M13 21h8'),
-	eraser: line('M8.5 19.5L3.9 15a1.6 1.6 0 0 1 0-2.3l8.3-8.3a1.6 1.6 0 0 1 2.3 0l5.1 5.1a1.6 1.6 0 0 1 0 2.3l-7.7 7.7H8.5zM8 8.6l7.4 7.4M8.5 19.5H20'),
-	fill: line('M10.5 4.5l8 8-6.6 6.6a1.6 1.6 0 0 1-2.3 0L3.9 13.400a1.6 1.6 0 0 1 0-2.300l6.6-6.600zM10.5 4.500L8 2M3.8 12.500h14.700M20.5 15.500s-1.8 2.3-1.8 3.600a1.8 1.8 0 0 0 3.6 0c0-1.3-1.8-3.6-1.8-3.600z'),
-	undo: line('M8.5 14L4 9.5 8.5 5M4 9.500h10a5.5 5.5 0 0 1 0 11h-3'),
-	redo: line('M15.5 14L20 9.5 15.5 5M20 9.500H10a5.5 5.5 0 0 0 0 11h3'),
-};
-
 /* ---------- Rendu ---------- */
 
 function makeCanvas() {
@@ -430,11 +417,8 @@ function restoreDraft() {
 
 document.querySelectorAll('[data-icon]').forEach((b) => { b.innerHTML = UIIcon(b.dataset.icon); });
 document.querySelectorAll('[data-tool]').forEach((b) => {
-	b.innerHTML = TOOL_ICONS[b.dataset.tool];
 	b.addEventListener('click', () => setTool(b.dataset.tool));
 });
-$('undoButton').innerHTML = TOOL_ICONS.undo;
-$('redoButton').innerHTML = TOOL_ICONS.redo;
 COLORS.forEach((color) => {
 	const b = document.createElement('button');
 	b.type = 'button';

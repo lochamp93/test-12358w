@@ -36,9 +36,6 @@ html.apple #options select { font-weight: 400; text-align: left; text-align-last
 	overflow: hidden;
 	box-shadow: 0 0 0 1px var(--ui-separator);
 	touch-action: none;
-	/* Damier clair dans les deux thèmes, pour voir les traits noirs */
-	--ui-checker-a: #e3e3e8;
-	--ui-checker-b: #f8f8fa;
 	cursor: crosshair;
 }
 #sheet.sized { cursor: none; }
@@ -71,7 +68,7 @@ html.apple #options select { font-weight: 400; text-align: left; text-align-last
 html.apple #toolbar .group button { background: transparent; }
 html.apple #toolbar .group button:hover { background: var(--ui-fill); }
 html.apple #toolbar .group button[aria-pressed="true"] { background: var(--ui-accent-soft); color: var(--ui-accent); }
-html.apple #toolbar svg.line { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+html.apple #toolbar .group svg { width: 22px; height: 22px; }
 
 #palette { display: flex; gap: 8px; }
 html.apple #palette button {
