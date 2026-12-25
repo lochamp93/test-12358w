@@ -12,6 +12,7 @@ let connected = false, actionFound = false;
 let state = Maisons.empty();
 const chatters = new Map(); // login → dernier message
 let studentsKey = '';
+let oldSince = 0; // données d'une ancienne action vues depuis
 
 function Toast(text) {
 	const t = $('toast');
@@ -106,7 +107,11 @@ function RenderStatus() {
 	$('panelDisconnected').hidden = connected;
 	$('sbTarget').textContent = `${ws.values.address}:${ws.values.port}`;
 	$('panelMissingAction').hidden = !connected || actionFound;
-	$('panelOldAction').hidden = !connected || !actionFound || !state.updated || state.api >= Maisons.API;
+	// Laisse 5 secondes à l'action pour inscrire sa version avant d'afficher l'alerte
+	const old = connected && actionFound && state.updated > 0 && state.api < Maisons.API;
+	if (!old) oldSince = 0;
+	else if (!oldSince) { oldSince = Date.now(); setTimeout(RenderStatus, 5100); }
+	$('panelOldAction').hidden = !old || Date.now() - oldSince < 5000;
 	$('missingActionName').textContent = ws.values.actionName;
 	$('main').classList.toggle('disabled', !(connected && actionFound));
 }

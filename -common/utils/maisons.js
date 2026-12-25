@@ -92,7 +92,17 @@ const Maisons = (function () {
 			if (closed || !next || (state && next.updated < state.updated)) return;
 			state = next;
 			o.onState(state);
+			checkVersion();
 			queuePublish();
+		}
+		// Données enregistrées par une ancienne action : une sauvegarde sans changement suffit à la
+		// nouvelle pour y inscrire sa version (réessayé tant que l'action n'est pas réimportée)
+		let probe = null;
+		function checkVersion() {
+			if (o.passive || !state.updated || state.api >= API) { clearTimeout(probe); probe = null; return; }
+			if (probe) return;
+			send({ mode: 'config', config: '{}' });
+			probe = setTimeout(() => { probe = null; if (!closed && connected) checkVersion(); }, 10000);
 		}
 		async function refresh() {
 			try {
@@ -182,7 +192,7 @@ const Maisons = (function () {
 		return {
 			client, send, refresh, publish: queuePublish,
 			get connected() { return connected; },
-			close() { closed = true; clearTimeout(timer); try { client.disconnect(); } catch (e) { } }
+			close() { closed = true; clearTimeout(timer); clearTimeout(probe); try { client.disconnect(); } catch (e) { } }
 		};
 	}
 
