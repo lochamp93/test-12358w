@@ -43,24 +43,48 @@ function makeCanvas() {
 	return c;
 }
 
-// Trace un trait lissé (courbes passant par le milieu des points)
-function tracePath(c, op, color) {
-	const ox = drawing.width / 2, oy = drawing.height / 2, p = op.p;
-	c.lineCap = c.lineJoin = 'round';
-	c.lineWidth = op.s;
-	c.strokeStyle = c.fillStyle = color;
-	c.beginPath();
-	if (p.length <= 2) {
-		c.arc(p[0] + ox, p[1] + oy, op.s / 2, 0, Math.PI * 2);
-		c.fill();
-		return;
+// Découpe un trait lissé (courbes passant par le milieu des points) en petits segments
+// droits, du point « from » (indice dans op.p) jusqu'au dernier milieu, ou au bout si « end ».
+function flatten(op, from, end) {
+	const p = op.p, last = p.length - 2, out = [];
+	const middle = (i) => i <= 0 ? [p[0], p[1]] : [(p[i] + p[i + 2]) / 2, (p[i + 1] + p[i + 3]) / 2];
+	let [x, y] = middle(from - 2);
+	out.push(x, y);
+	for (let i = from; i < last; i += 2) {
+		const [ex, ey] = middle(i), cx = p[i], cy = p[i + 1];
+		// Juste assez de segments pour rester à moins de 0,1 px de la courbe
+		const n = Math.max(1, Math.ceil(Math.sqrt(Math.hypot(x - 2 * cx + ex, y - 2 * cy + ey) / 0.4)));
+		for (let k = 1; k <= n; k++) {
+			const t = k / n, u = 1 - t;
+			out.push(u * u * x + 2 * u * t * cx + t * t * ex, u * u * y + 2 * u * t * cy + t * t * ey);
+		}
+		x = ex;
+		y = ey;
 	}
-	c.moveTo(p[0] + ox, p[1] + oy);
-	for (let i = 2; i < p.length - 2; i += 2)
-		c.quadraticCurveTo(p[i] + ox, p[i + 1] + oy, (p[i] + p[i + 2]) / 2 + ox, (p[i + 1] + p[i + 3]) / 2 + oy);
-	c.lineTo(p[p.length - 2] + ox, p[p.length - 1] + oy);
-	c.stroke();
+	if (end) out.push(p[last], p[last + 1]);
+	return out;
 }
+
+// Dessine les segments comme des gélules pleines, toutes tournées dans le même sens et
+// remplies en une fois. Safari laisse des trous quand il trace lui-même (stroke) une
+// courbe épaisse dans un virage serré : cette méthode ne passe pas par stroke().
+function fillSegments(c, points, size, color) {
+	const ox = drawing.width / 2, oy = drawing.height / 2, r = size / 2, quarter = Math.PI / 2;
+	c.fillStyle = color;
+	c.beginPath();
+	if (points.length === 2) c.arc(points[0] + ox, points[1] + oy, r, 0, Math.PI * 2);
+	for (let i = 2; i < points.length; i += 2) {
+		const x1 = points[i - 2] + ox, y1 = points[i - 1] + oy, x2 = points[i] + ox, y2 = points[i + 1] + oy;
+		const angle = Math.atan2(y2 - y1, x2 - x1);
+		c.moveTo(x1 + r * Math.cos(angle + quarter), y1 + r * Math.sin(angle + quarter));
+		c.arc(x1, y1, r, angle + quarter, angle + 3 * quarter);
+		c.arc(x2, y2, r, angle - quarter, angle + quarter);
+		c.closePath();
+	}
+	c.fill('nonzero');
+}
+
+const tracePath = (c, op, color) => fillSegments(c, op.p.length <= 2 ? op.p : flatten(op, 2, true), op.s, color);
 
 function applyOp(op) {
 	ctx.save();
@@ -205,18 +229,23 @@ function toSheet(e) {
 	];
 }
 
+// Tracé en direct : seuls les segments nouveaux sont ajoutés, le trait complet est
+// redessiné proprement au relâchement. La gomme agit directement sur le dessin.
 function drawLive() {
-	liveCtx.clearRect(0, 0, live.width, live.height);
-	live.style.opacity = stroke && stroke.op.t === 'highlighter' ? HIGHLIGHT_ALPHA : 1;
-	if (!stroke) return;
-	if (stroke.op.t === 'eraser') {
-		// La gomme agit directement sur le dessin
-		ctx.save();
-		ctx.globalCompositeOperation = 'destination-out';
-		tracePath(ctx, stroke.op, '#000');
-		ctx.restore();
+	if (!stroke) {
+		liveCtx.clearRect(0, 0, live.width, live.height);
+		return;
 	}
-	else tracePath(liveCtx, stroke.op, stroke.op.c);
+	const op = stroke.op, erase = op.t === 'eraser', c = erase ? ctx : liveCtx, last = op.p.length - 2;
+	live.style.opacity = op.t === 'highlighter' ? HIGHLIGHT_ALPHA : 1;
+	c.save();
+	if (erase) c.globalCompositeOperation = 'destination-out';
+	if (!last) fillSegments(c, op.p, op.s, op.c || '#000');
+	else if (last > stroke.done) {
+		fillSegments(c, flatten(op, stroke.done, false), op.s, op.c || '#000');
+		stroke.done = last;
+	}
+	c.restore();
 }
 
 sheet.addEventListener('pointerdown', (e) => {
@@ -231,7 +260,7 @@ sheet.addEventListener('pointerdown', (e) => {
 	}
 	const op = { t: state.tool, s: state.sizes[state.tool], p: [x, y] };
 	if (state.tool !== 'eraser') op.c = state.color;
-	stroke = { id: e.pointerId, op };
+	stroke = { id: e.pointerId, op, done: 2 };	// done : premier point pas encore tracé
 	try { sheet.setPointerCapture(e.pointerId); } catch (err) { }
 	drawLive();
 });
