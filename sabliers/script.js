@@ -22,13 +22,18 @@ function Build() {
 		const el = document.createElement('div');
 		el.className = 'house';
 		el.style.left = `${48 + i * 232}px`;
-		el.innerHTML = `<div class="crown">${CROWN}</div><canvas></canvas><div class="plate"><img alt="" src="${Maisons.crest(id)}"><div class="name">${Maisons.NAMES[id]}</div><div class="score">0</div></div>`;
+		el.innerHTML = `<div class="crown">${CROWN}</div><canvas></canvas><div class="plate"><img alt="" src="${Maisons.crest(id)}"><div class="name">${Maisons.NAMES[id]}</div><div class="score"><span>0</span></div></div>`;
 		box.appendChild(el);
-		houses[id] = { el, glass: new Hourglass(el.querySelector('canvas')), score: el.querySelector('.score'), value: 0, raf: 0 };
+		const c = CREST_COLORS[id];
+		el.style.setProperty('--tile', c.back);
+		el.style.setProperty('--tile-edge', c.edge);
+		el.style.setProperty('--tile-icon', c.icon);
+		houses[id] = { el, glass: new Hourglass(el.querySelector('canvas')), score: el.querySelector('.score span'), value: 0, raf: 0 };
 	});
 }
 
-const IsMinimal = () => ws.values.theme === 'minimal';
+// Styles sans sablier : « Minimaliste » et « Points seuls »
+const IsLight = () => ws.values.theme !== 'sabliers';
 
 function ApplySettings() {
 	const s = ws.values;
@@ -37,30 +42,52 @@ function ApplySettings() {
 	set('--font', font ? `"${font}"` : '"Cormorant Garamond"');
 	set('--size', `${s.fontSize}px`);
 	set('--text', s.textColor);
-	const minimal = IsMinimal();
+	const light = IsLight(), minimal = s.theme === 'minimal';
+	stageEl.classList.toggle('light', light);
+	stageEl.classList.toggle('score-only', s.theme === 'score');
 	stageEl.classList.toggle('minimal', minimal);
-	stageEl.classList.toggle('no-stone', minimal || !s.stone);
+	stageEl.classList.toggle('no-stone', light || !s.stone);
 
-	// Hauteur de la scène selon ce qui est affiché sous les sabliers
-	const crest = minimal || s.showCrest, name = !minimal && s.showName, score = minimal || s.showScore;
+	// Place de chaque maison selon le style et la disposition
+	const crest = minimal || (!light && s.showCrest), name = !light && s.showName, score = light || s.showScore;
+	const cols = { row: 4, column: 1, grid: 2 }[s.layout], rows = 4 / cols;
 	const plate = (crest ? 78 : 0) + (name ? s.fontSize * 1.12 : 0) + (score ? s.fontSize * 1.52 : 0);
-	const width = minimal ? 520 : 1000; // Minimaliste : blasons et points seuls, avec la place du halo
-	const height = Math.round(minimal ? plate + 64 : plate ? 658 + plate + 24 : 660);
+	let left, stepX, stepY, width, height;
+	if (light) { // blasons ou points seuls, avec la place du halo
+		const cell = minimal ? plate : 72;
+		left = 20;
+		stepX = minimal ? 120 : 92;
+		stepY = Math.round(cell + 20);
+		width = left * 2 + stepX * cols;
+		height = Math.round(64 + stepY * rows - 20);
+	} else {
+		left = 48;
+		stepX = 232;
+		stepY = Math.round(plate ? 658 + plate + 24 : 660);
+		width = 72 + stepX * cols;
+		height = stepY * rows;
+	}
 	set('--stage-w', `${width}px`);
-	stageEl.dataset.w = width;
 	set('--stage-h', `${height}px`);
+	set('--house-h', `${stepY}px`);
+	stageEl.dataset.w = width;
 	stageEl.dataset.h = height;
 	const stone = document.getElementById('stone');
-	if (!minimal && s.stone && stone.dataset.h !== String(height)) { stone.dataset.h = height; stone.innerHTML = StoneSVG(height); }
+	const key = `${cols}x${rows}x${stepY}`;
+	if (!light && s.stone && stone.dataset.key !== key) { stone.dataset.key = key; stone.innerHTML = StoneSVG(stepY, cols).repeat(rows); }
 	Maisons.IDS.forEach((id, i) => {
 		const el = houses[id].el;
-		el.style.left = `${minimal ? 20 + i * 120 : 48 + i * 232}px`;
+		el.style.left = `${left + (i % cols) * stepX}px`;
+		el.style.top = `${Math.floor(i / cols) * stepY}px`;
 		el.querySelector('.plate img').style.display = crest ? '' : 'none';
 		el.querySelector('.name').style.display = name ? '' : 'none';
 		el.querySelector('.score').style.display = score ? '' : 'none';
 	});
 	Fit();
 	Render(false);
+	const refit = () => Maisons.IDS.forEach(id => SetScore(houses[id], houses[id].score.textContent, true));
+	refit();
+	document.fonts.ready.then(refit);
 	UpdateVisibility(false);
 }
 
@@ -86,17 +113,26 @@ function Render(animated) {
 	const leaders = Maisons.IDS.filter(id => points[id] === max);
 	Maisons.IDS.forEach(id => {
 		const h = houses[id];
-		h.glass.setFill(s.fill === 'leader' ? (max ? points[id] / max : 0) : points[id] / s.goal, animated && s.gems && !IsMinimal());
-		h.el.classList.toggle('leader', s.crown && !IsMinimal() && max > 0 && leaders.length === 1 && leaders[0] === id);
+		h.glass.setFill(s.fill === 'leader' ? (max ? points[id] / max : 0) : points[id] / s.goal, animated && s.gems && !IsLight());
+		h.el.classList.toggle('leader', s.crown && !IsLight() && max > 0 && leaders.length === 1 && leaders[0] === id);
 		CountTo(h, points[id], animated);
 	});
 	shown = { ...points };
 }
 
+// Points seuls : les grands nombres rétrécissent pour rester dans le carré
+function SetScore(h, text, force) {
+	const resize = force || h.score.textContent.length !== text.length;
+	h.score.textContent = text;
+	if (!resize) return;
+	h.score.style.fontSize = '';
+	if (ws.values.theme === 'score' && h.score.offsetWidth > 60) h.score.style.fontSize = `${60 / h.score.offsetWidth}em`;
+}
+
 function CountTo(h, value, animated) {
 	cancelAnimationFrame(h.raf);
 	const from = h.value, start = performance.now();
-	const show = (v) => { h.value = v; h.score.textContent = Math.round(v).toLocaleString('fr-FR'); };
+	const show = (v) => { h.value = v; SetScore(h, Math.round(v).toLocaleString('fr-FR')); };
 	if (!animated || from === value) { show(value); return; }
 	const step = (now) => {
 		const p = Math.min(1, (now - start) / 900);
@@ -108,8 +144,8 @@ function CountTo(h, value, animated) {
 
 // Minimaliste : léger halo aux couleurs du blason ; il grossit quand la maison gagne des points, rétrécit quand elle en perd
 function Glow(id, up) {
-	const img = houses[id].el.querySelector('.plate img');
-	img.style.setProperty('--glow', Maisons.readable(CREST_COLORS[id], '#26262a', 3.4));
+	const img = houses[id].el.querySelector(ws.values.theme === 'score' ? '.score' : '.plate img');
+	img.style.setProperty('--glow', Maisons.readable(CREST_COLORS[id].back, '#26262a', 3.4));
 	img.classList.remove('glow', 'glow-down');
 	void img.offsetWidth; // relance l'animation
 	img.classList.add(up ? 'glow' : 'glow-down');
@@ -131,7 +167,7 @@ function Update() {
 	const hidden = stageEl.classList.contains('hidden');
 	UpdateVisibility(true);
 	const play = () => {
-		if (IsMinimal()) Maisons.IDS.forEach(id => { const d = Points()[id] - before[id]; if (d) Glow(id, d > 0); });
+		if (IsLight()) Maisons.IDS.forEach(id => { const d = Points()[id] - before[id]; if (d) Glow(id, d > 0); });
 		else if (ws.values.floating) Maisons.IDS.forEach(id => { const d = Points()[id] - before[id]; if (d) FloatDelta(id, d); });
 		Render(true);
 	};

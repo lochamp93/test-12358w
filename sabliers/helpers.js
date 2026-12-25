@@ -7,24 +7,26 @@ function Seeded(seed) {
 
 // ---------- Décor en pierre (SVG) ----------
 
-function StoneSVG(height) {
+// Une rangée de « cols » niches
+function StoneSVG(height, cols) {
+	const W = 72 + cols * 232;
 	const arch = (x, w, top, bottom) => // niche à arc brisé
 		`M${x} ${bottom} V${top + 92} C${x} ${top + 45} ${x + w * .28} ${top + 14} ${x + w / 2} ${top} C${x + w * .72} ${top + 14} ${x + w} ${top + 45} ${x + w} ${top + 92} V${bottom} Z`;
 	let niches = '', columns = '';
-	for (let i = 0; i < 4; i++) {
+	for (let i = 0; i < cols; i++) {
 		const x = 48 + i * 232, w = 208;
 		niches += `<path d="${arch(x - 9, w + 18, 58, 628)}" fill="url(#edge)"/><path d="${arch(x, w, 70, 628)}" fill="url(#niche)"/>
 			<path d="${arch(x, w, 70, 628)}" fill="none" stroke="#120e0b" stroke-opacity=".6" stroke-width="3"/>
-			<circle cx="${x + w + 12}" cy="74" r="${i < 3 ? 15 : 0}" fill="url(#edge)"/><circle cx="${x + w + 12}" cy="74" r="${i < 3 ? 8 : 0}" fill="#2a231d"/>`;
+			<circle cx="${x + w + 12}" cy="74" r="${i < cols - 1 ? 15 : 0}" fill="url(#edge)"/><circle cx="${x + w + 12}" cy="74" r="${i < cols - 1 ? 8 : 0}" fill="#2a231d"/>`;
 	}
-	for (let i = 0; i < 5; i++) {
-		const x = 24 + i * 232 + (i === 0 ? 4 : i === 4 ? -4 : 0);
+	for (let i = 0; i <= cols; i++) {
+		const x = 24 + i * 232 + (i === 0 ? 4 : i === cols ? -4 : 0);
 		columns += `<rect x="${x + 3}" y="176" width="18" height="430" fill="url(#column)"/>
 			<path d="M${x - 3} 160 h30 l-6 18 h-18 z" fill="url(#edge)"/><path d="M${x + 1} 604 h22 l5 24 h-32 z" fill="url(#edge)"/>`;
 	}
 	let teeth = '';
-	for (let x = 22; x < 975; x += 28) teeth += `<rect x="${x}" y="27" width="15" height="11" rx="1" fill="#5d5144"/>`;
-	return `<svg viewBox="0 0 1000 ${height}" width="1000" height="${height}" aria-hidden="true">
+	for (let x = 22; x < W - 25; x += 28) teeth += `<rect x="${x}" y="27" width="15" height="11" rx="1" fill="#5d5144"/>`;
+	return `<svg viewBox="0 0 ${W} ${height}" width="${W}" height="${height}" aria-hidden="true">
 		<defs>
 			<linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d6d5a"/><stop offset=".55" stop-color="#5f5244"/><stop offset="1" stop-color="#483d33"/></linearGradient>
 			<linearGradient id="edge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a89478"/><stop offset="1" stop-color="#594c3e"/></linearGradient>
@@ -32,13 +34,13 @@ function StoneSVG(height) {
 			<radialGradient id="niche" cx=".5" cy=".55" r=".75"><stop offset="0" stop-color="#4b3b2c"/><stop offset=".6" stop-color="#261d16"/><stop offset="1" stop-color="#14100c"/></radialGradient>
 			<filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".045 .07" numOctaves="4" seed="4"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .9 .5 0 0 -.52"/><feComposite in2="SourceGraphic" operator="in"/></filter>
 		</defs>
-		<rect x="8" y="22" width="984" height="${height - 30}" rx="4" fill="url(#wall)"/>
+		<rect x="8" y="22" width="${W - 16}" height="${height - 30}" rx="4" fill="url(#wall)"/>
 		${teeth}
-		<rect x="0" y="0" width="1000" height="26" rx="3" fill="url(#edge)"/>
-		<rect x="8" y="22" width="984" height="${height - 30}" fill="#000" filter="url(#grain)" opacity=".55"/>
+		<rect x="0" y="0" width="${W}" height="26" rx="3" fill="url(#edge)"/>
+		<rect x="8" y="22" width="${W - 16}" height="${height - 30}" fill="#000" filter="url(#grain)" opacity=".55"/>
 		${niches}${columns}
-		<rect x="0" y="626" width="1000" height="20" rx="2" fill="url(#edge)"/><rect x="0" y="645" width="1000" height="5" fill="#000" opacity=".35"/>
-		<rect x="0" y="${height - 14}" width="1000" height="14" rx="2" fill="#6d5e4d"/>
+		<rect x="0" y="626" width="${W}" height="20" rx="2" fill="url(#edge)"/><rect x="0" y="645" width="${W}" height="5" fill="#000" opacity=".35"/>
+		<rect x="0" y="${height - 14}" width="${W}" height="14" rx="2" fill="#6d5e4d"/>
 	</svg>`;
 }
 
@@ -230,5 +232,10 @@ class Hourglass {
 	}
 }
 
-// Couleur de fond de chaque blason (halo du style Minimaliste)
-const CREST_COLORS = { gryffondor: '#8c0007', serpentard: '#095d67', serdaigle: '#06227b', poufsouffle: '#ffd600' };
+// Couleurs des blasons : fond, liseré et dessin
+const CREST_COLORS = {
+	gryffondor: { back: '#8c0007', edge: '#de554b', icon: '#feb447' },
+	serpentard: { back: '#095d67', edge: '#086c5c', icon: '#d3e9f5' },
+	serdaigle: { back: '#06227b', edge: '#265caa', icon: '#f1ba8c' },
+	poufsouffle: { back: '#ffd600', edge: '#fcb542', icon: '#212028' }
+};

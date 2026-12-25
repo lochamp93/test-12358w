@@ -21,7 +21,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: transparent;
 #stone svg { display: block; }
 .no-stone #stone { display: none; }
 
-.house { position: absolute; top: 0; width: 208px; height: 100%; text-align: center; }
+.house { position: absolute; top: 0; width: 208px; height: var(--house-h); text-align: center; }
 .house canvas { position: absolute; left: 9px; top: 100px; width: 190px; height: 520px; }
 .no-stone .house canvas { filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .55)); }
 .crown { position: absolute; left: 50%; top: 30px; width: 74px; margin-left: -37px; opacity: 0; transform: translateY(-14px) scale(.8); transition: opacity .4s, transform .4s; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .6)); }
@@ -59,15 +59,27 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: transparent;
 	100% { opacity: 0; transform: translateY(120px); }
 }
 
-/* ---------- Style Minimaliste : blasons et points ---------- */
+/* ---------- Styles Minimaliste et Points seuls ---------- */
 
-.minimal .house { width: 120px; }
-.minimal .house canvas, .minimal .crown { display: none; }
-.minimal .plate { top: 32px; left: 0; right: 0; }
-.minimal .plate img { margin-bottom: 6px; }
-.minimal .score { position: relative; z-index: 1; } /* au-dessus du halo */
-.plate img.glow { --zoom: 1.12; animation: glow 1.8s ease-out; }
-.plate img.glow-down { --zoom: .86; animation: glow 1.8s ease-out; }
+.light .house { width: 120px; }
+.light .house canvas, .light .crown { display: none; }
+.light .plate { top: 32px; left: 0; right: 0; }
+.light .plate img { margin-bottom: 6px; }
+.light .score { position: relative; z-index: 1; } /* au-dessus du halo */
+
+/* Le nombre de points dans le carré, à la place du dessin du blason */
+.score-only .house { width: 92px; }
+.score-only .score {
+	display: flex; align-items: center; justify-content: center;
+	width: 72px; height: 72px; margin: 0 auto; box-sizing: border-box;
+	border: 2px solid var(--tile-edge); border-radius: 11.3px;
+	background: var(--tile); color: var(--tile-icon); text-shadow: none; line-height: 1;
+	filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .6));
+}
+.score-only .score span { white-space: nowrap; }
+
+.plate .glow { --zoom: 1.12; animation: glow 1.8s ease-out; }
+.plate .glow-down { --zoom: .86; animation: glow 1.8s ease-out; }
 @keyframes glow {
 	0%, 100% { box-shadow: 0 0 0 0 transparent; transform: none; }
 	18% { box-shadow: 0 0 12px 1px color-mix(in srgb, var(--glow) 65%, transparent); transform: scale(var(--zoom)); }

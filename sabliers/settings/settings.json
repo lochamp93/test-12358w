@@ -93,6 +93,32 @@
 				{
 					"value": "minimal",
 					"label": "Minimaliste"
+				},
+				{
+					"value": "score",
+					"label": "Points seuls"
+				}
+			],
+			"group": "Style"
+		},
+		{
+			"id": "layout",
+			"label": "Disposition",
+			"description": "",
+			"type": "select",
+			"defaultValue": "row",
+			"options": [
+				{
+					"value": "row",
+					"label": "Horizontale"
+				},
+				{
+					"value": "column",
+					"label": "Verticale"
+				},
+				{
+					"value": "grid",
+					"label": "Carré (2 × 2)"
 				}
 			],
 			"group": "Style"
@@ -372,7 +398,10 @@
 				"any": [
 					{
 						"id": "theme",
-						"value": "minimal"
+						"value": [
+							"minimal",
+							"score"
+						]
 					},
 					"showName",
 					"showScore"
@@ -392,7 +421,10 @@
 				"any": [
 					{
 						"id": "theme",
-						"value": "minimal"
+						"value": [
+							"minimal",
+							"score"
+						]
 					},
 					"showName",
 					"showScore"
