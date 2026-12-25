@@ -140,6 +140,100 @@
 			"group": "Points"
 		},
 		{
+			"id": "events",
+			"label": "Points automatiques",
+			"description": "Pour la maison du viewer concerné. Sans maison, rien ne change.",
+			"type": "checkbox",
+			"defaultValue": true,
+			"group": "Évènements"
+		},
+		{
+			"id": "ptsSub1",
+			"label": "Sub palier 1 ou Prime",
+			"description": "0 pour désactiver un évènement",
+			"type": "number",
+			"defaultValue": 1,
+			"min": -10000,
+			"max": 10000,
+			"showIf": "events",
+			"group": "Évènements"
+		},
+		{
+			"id": "ptsSub2",
+			"label": "Sub palier 2",
+			"description": "",
+			"type": "number",
+			"defaultValue": 2,
+			"min": -10000,
+			"max": 10000,
+			"showIf": "events",
+			"group": "Évènements"
+		},
+		{
+			"id": "ptsSub3",
+			"label": "Sub palier 3",
+			"description": "",
+			"type": "number",
+			"defaultValue": 3,
+			"min": -10000,
+			"max": 10000,
+			"showIf": "events",
+			"group": "Évènements"
+		},
+		{
+			"id": "ptsGift",
+			"label": "Sub offert",
+			"description": "Par abonnement, pour la maison de celui qui offre",
+			"type": "number",
+			"defaultValue": 1,
+			"min": -10000,
+			"max": 10000,
+			"showIf": "events",
+			"group": "Évènements"
+		},
+		{
+			"id": "ptsDelete",
+			"label": "Message supprimé",
+			"description": "Négatif pour retirer des points",
+			"type": "number",
+			"defaultValue": -1,
+			"min": -10000,
+			"max": 10000,
+			"showIf": "events",
+			"group": "Évènements"
+		},
+		{
+			"id": "ptsTimeout",
+			"label": "Timeout",
+			"description": "",
+			"type": "number",
+			"defaultValue": -10,
+			"min": -10000,
+			"max": 10000,
+			"showIf": "events",
+			"group": "Évènements"
+		},
+		{
+			"id": "ptsBan",
+			"label": "Bannissement définitif",
+			"description": "",
+			"type": "number",
+			"defaultValue": -20,
+			"min": -10000,
+			"max": 10000,
+			"showIf": "events",
+			"group": "Évènements"
+		},
+		{
+			"id": "announceEvents",
+			"label": "Annoncer les subs dans le chat",
+			"description": "Les sanctions ne sont jamais annoncées",
+			"type": "checkbox",
+			"defaultValue": true,
+			"showIf": "events",
+			"group": "Évènements"
+		},
+		{
 			"id": "fill",
 			"label": "Remplissage",
 			"description": "Sablier plein : un nombre de points fixe, ou le score de la maison en tête",

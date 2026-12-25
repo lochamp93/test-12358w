@@ -179,6 +179,13 @@ function OnState(next) {
 	Update();
 }
 
+// Barème des évènements Twitch, appliqué par l'action (vide : désactivé)
+function EventPoints() {
+	const s = ws.values;
+	if (!s.events) return {};
+	return { sub1: s.ptsSub1, sub2: s.ptsSub2, sub3: s.ptsSub3, gift: s.ptsGift, delete: s.ptsDelete, timeout: s.ptsTimeout, ban: s.ptsBan };
+}
+
 function Connect() {
 	const { address, port } = ws.values;
 	const key = `${address}:${port}`;
@@ -188,7 +195,7 @@ function Connect() {
 	state = null;
 	link = Maisons.connect({
 		host: address, port, passive: ws.demo, getAction: () => ws.values.actionName, onState: OnState,
-		publish: () => ({ command: ws.values.command.trim(), permission: ws.values.permission, announce: ws.values.announce })
+		publish: () => ({ command: ws.values.command.trim(), permission: ws.values.permission, announce: ws.values.announce, announceEvents: ws.values.announceEvents, events: EventPoints() })
 	});
 }
 

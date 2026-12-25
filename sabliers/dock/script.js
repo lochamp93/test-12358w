@@ -106,6 +106,7 @@ function RenderStatus() {
 	$('panelDisconnected').hidden = connected;
 	$('sbTarget').textContent = `${ws.values.address}:${ws.values.port}`;
 	$('panelMissingAction').hidden = !connected || actionFound;
+	$('panelOldAction').hidden = !connected || !actionFound || !state.updated || state.api >= Maisons.API;
 	$('missingActionName').textContent = ws.values.actionName;
 	$('main').classList.toggle('disabled', !(connected && actionFound));
 }

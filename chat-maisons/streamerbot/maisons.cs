@@ -13,11 +13,13 @@
 //  et si l'option « Skip queue » de la récompense est désactivée.
 //
 //  Arguments :
-//    mode : config | sort | command | points | assign | remove | undo | resetPoints | resetStudents
+//    mode : config | sort | command | event | discord | points | assign | remove | undo | resetPoints | resetStudents
 //    msgId : identifiant de l'événement (anti-doublon)
 //    config : JSON des réglages publiés par les overlays (mode config)
 //    userId, login, name, input, rewardId, redemptionId : rachat (mode sort)
 //    text, by, level : commande du chat, auteur, niveau 10 à 40 (mode command)
+//    kind, count, userId, login, name, key : évènement Twitch qui donne ou retire des points (mode event)
+//    by, hook, ids : messages Discord de la liste des élèves (mode discord)
 //    house, amount, by, userId (facultatif) : points (mode points)
 //    userId, login, name, house : corriger la maison d'un viewer (mode assign, remove)
 // =====================================================================
@@ -37,7 +39,12 @@ public class CPHInline
 	static readonly string[] MAISONS = { "gryffondor", "serpentard", "serdaigle", "poufsouffle" };
 	static readonly string[] NOMS = { "Gryffondor", "Serpentard", "Serdaigle", "Poufsouffle" };
 	static readonly string[] ANGLAIS = { "gryffindor", "slytherin", "ravenclaw", "hufflepuff" };
-	static readonly string[] HASARD = { "hasard", "choixpeau", "aleatoire", "random" };
+	const int VERSION = 2; // lue par les pages : signale une action à réimporter
+	static readonly string[] HASARD = { "hasard", "choixpeau", "aleatoire", "aleatoirement", "random", "surprise", "importe" };
+	static readonly string[] HASARD_EXACT = { "jsp", "jspp", "jpp", "jsais", "chepa", "idk", "pif" };
+	static readonly string[] EVENEMENTS = { "sub1", "sub2", "sub3", "gift", "delete", "timeout", "ban" };
+	static readonly string[] LIBELLES = { "Sub", "Sub palier 2", "Sub palier 3", "Gift", "Message supprimé", "Timeout", "Ban" };
+	static readonly Dictionary<string, long> recents = new Dictionary<string, long>();
 
 	static readonly object verrou = new object();
 	static readonly Random alea = new Random();
@@ -90,6 +97,8 @@ public class CPHInline
 			}
 			case "sort": return Repartir(data, cfg);
 			case "command": return Commande(data, cfg);
+			case "event": return Evenement(data, cfg);
+			case "discord": return Discord(data);
 			case "points":
 			{
 				int i = Array.IndexOf(MAISONS, Arg("house"));
@@ -161,7 +170,12 @@ public class CPHInline
 		}
 
 		int maison = TrouverMaison(Arg("input"));
-		if (maison == -1 && cfg.Value<bool>("random") && ContientHasard(Arg("input"))) maison = alea.Next(MAISONS.Length);
+		if (cfg.Value<bool>("random"))
+		{
+			if (maison == -1 && ContientHasard(Arg("input"))) maison = alea.Next(MAISONS.Length);
+			// « n'importe laquelle sauf serpentard » : au hasard parmi les trois autres
+			else if (maison >= 0 && Mots(Arg("input")).Contains("sauf")) maison = (maison + 1 + alea.Next(MAISONS.Length - 1)) % MAISONS.Length;
+		}
 		if (maison < 0)
 		{
 			Repondre(cfg, "@" + nom + " le Choixpeau n'a pas compris. Les maisons : Gryffondor, Serpentard, Serdaigle ou Poufsouffle." + Rembourser(cfg));
@@ -234,10 +248,13 @@ public class CPHInline
 		int niveau, requis;
 		int.TryParse(Arg("level"), out niveau);
 		int.TryParse(cfg.Value<string>("permission"), out requis);
-		if (niveau < requis) return true;
 
 		string[] mots = Arg("text").Trim().Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
-		if (mots.Length <= 1)
+		if (mots.Length == 0) return true;
+		string commandeMaison = (cfg.Value<string>("houseCommand") ?? "").ToLowerInvariant();
+		if (commandeMaison != "" && mots[0].ToLowerInvariant() == commandeMaison) return niveau < 30 || QuelleMaison(data, mots); // streamer et modérateurs
+		if (niveau < requis) return true;
+		if (mots.Length == 1)
 		{
 			JObject p = (JObject)data["points"];
 			List<string> scores = new List<string>();
@@ -275,7 +292,83 @@ public class CPHInline
 		return true;
 	}
 
+	// !maison @pseudo : sa maison ; !maison serpentard : ses élèves
+	bool QuelleMaison(JObject data, string[] mots)
+	{
+		if (mots.Length < 2) { Ecrire("Exemple : " + mots[0] + " @pseudo, ou " + mots[0] + " serpentard"); return true; }
+		JObject eleves = (JObject)data["students"];
+		string cle = CleEleve(data, "", mots[1]);
+		if (cle != null)
+		{
+			Ecrire(eleves[cle].Value<string>("name") + " est à " + NOMS[Array.IndexOf(MAISONS, eleves[cle].Value<string>("house"))] + ".");
+			return true;
+		}
+		int maison = mots[1].StartsWith("@") ? -1 : TrouverMaison(mots[1]);
+		if (maison < 0) { Ecrire(mots[1].TrimStart('@') + " n'a pas encore de maison."); return true; }
+		List<string> noms = new List<string>();
+		foreach (JProperty p in eleves.Properties()) if (p.Value.Value<string>("house") == MAISONS[maison]) noms.Add(p.Value.Value<string>("name"));
+		noms.Sort(StringComparer.OrdinalIgnoreCase);
+		string texte = NOMS[maison] + " (" + noms.Count + ")" + (noms.Count > 0 ? " : " : "");
+		for (int i = 0; i < noms.Count; i++)
+		{
+			if (texte.Length + noms[i].Length > 430) { texte += " et " + (noms.Count - i) + " autres"; break; } // message Twitch : 500 caractères
+			texte += (i > 0 ? ", " : "") + noms[i];
+		}
+		Ecrire(texte);
+		return true;
+	}
+
+	// ---------- Évènements Twitch ----------
+
+	bool Evenement(JObject data, JObject cfg)
+	{
+		int type = Array.IndexOf(EVENEMENTS, Arg("kind"));
+		JObject bareme = cfg["events"] as JObject;
+		if (type < 0 || bareme == null) return true;
+
+		// Chaque page ouverte transmet le même évènement : une seule doit compter
+		string cleEvt = Arg("kind") + ":" + Arg("userId") + ":" + Arg("login") + ":" + Arg("key");
+		long maintenant = Maintenant(), vu;
+		if (recents.TryGetValue(cleEvt, out vu) && maintenant - vu < 5000) return true;
+		if (recents.Count > 500) recents.Clear();
+		recents[cleEvt] = maintenant;
+
+		int valeur = bareme.Value<int?>(Arg("kind")) ?? 0;
+		string cle = CleEleve(data, Arg("userId"), Arg("login"));
+		if (valeur == 0 || cle == null) return true; // désactivé, ou viewer sans maison
+		int nb;
+		if (!int.TryParse(Arg("count"), out nb) || nb < 1) nb = 1;
+		JObject eleve = (JObject)data["students"][cle];
+		bool annoncer = type <= 3 && cfg.Value<bool>("announceEvents"); // jamais pour une sanction
+		Points(data, cfg, Array.IndexOf(MAISONS, eleve.Value<string>("house")), valeur * nb, LIBELLES[type], eleve.Value<string>("name"), annoncer);
+		return true;
+	}
+
+	// ---------- Liste Discord ----------
+
+	// Les messages sont envoyés par l'overlay du chat ; l'action retient leurs identifiants
+	// et ne laisse qu'une seule page les créer
+	bool Discord(JObject data)
+	{
+		JObject d = data["discord"] as JObject;
+		if (Arg("ids") != "")
+		{
+			data["discord"] = new JObject { ["hook"] = Arg("hook"), ["ids"] = JObject.Parse(Arg("ids")) };
+			Sauver(data, "discord");
+			return true;
+		}
+		if (d != null && d.Value<string>("lockBy") != null && Maintenant() - (d.Value<long?>("lockAt") ?? 0) < 30000) return true;
+		data["discord"] = new JObject { ["lockBy"] = Arg("by"), ["lockAt"] = Maintenant() };
+		Sauver(data, "discord");
+		return true;
+	}
+
 	void Points(JObject data, JObject cfg, int maison, int montant, string par, string eleve)
+	{
+		Points(data, cfg, maison, montant, par, eleve, cfg.Value<bool>("announce"));
+	}
+
+	void Points(JObject data, JObject cfg, int maison, int montant, string par, string eleve, bool annoncer)
 	{
 		montant = Math.Max(-MAX_POINTS, Math.Min(MAX_POINTS, montant));
 		JObject pts = (JObject)data["points"];
@@ -290,7 +383,7 @@ public class CPHInline
 		while (h.Count > MAX_HISTORIQUE) h.RemoveAt(h.Count - 1);
 		Sauver(data, "points");
 
-		if (cfg.Value<bool>("announce"))
+		if (annoncer)
 		{
 			int n = Math.Abs(delta);
 			string qui = eleve != "" ? (delta > 0 ? " grâce à " : " à cause de ") + eleve : "";
@@ -332,8 +425,13 @@ public class CPHInline
 
 	static bool ContientHasard(string texte)
 	{
-		foreach (string mot in Mots(texte))
-			foreach (string h in HASARD) if (Distance(mot, h) <= 1) return true;
+		List<string> mots = Mots(texte);
+		for (int i = 0; i < mots.Count; i++)
+		{
+			foreach (string h in HASARD) if (Distance(mots[i], h) <= 1) return true;
+			if (Array.IndexOf(HASARD_EXACT, mots[i]) >= 0) return true;
+			if (mots[i] == "sais" && i + 1 < mots.Count && mots[i + 1] == "pas") return true;
+		}
 		return false;
 	}
 
@@ -369,7 +467,8 @@ public class CPHInline
 		return new JObject
 		{
 			["rewardName"] = "Choixpeau magique", ["refund"] = true, ["random"] = true, ["reply"] = true,
-			["command"] = "!points", ["permission"] = "30", ["announce"] = true, ["colors"] = new JObject()
+			["command"] = "!points", ["permission"] = "30", ["announce"] = true, ["announceEvents"] = true,
+			["houseCommand"] = "!maison", ["events"] = new JObject(), ["colors"] = new JObject()
 		};
 	}
 
@@ -404,6 +503,7 @@ public class CPHInline
 		// Toujours croissant : les pages écartent les valeurs arrivées en retard
 		long avant = data.Value<long?>("updated") ?? 0;
 		data["updated"] = Math.Max(Maintenant(), avant + 1);
+		data["api"] = VERSION;
 		CPH.SetGlobalVar(VARIABLE, data.ToString(Formatting.None), true);
 		try
 		{

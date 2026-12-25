@@ -92,7 +92,7 @@
 		{
 			"id": "random",
 			"label": "Répartition au hasard",
-			"description": "Le Choixpeau choisit quand le viewer écrit « hasard »",
+			"description": "Quand le viewer écrit « random », « au hasard », « aléatoire », « jsp »…",
 			"type": "checkbox",
 			"defaultValue": true,
 			"group": "Choixpeau"
@@ -112,6 +112,23 @@
 			"type": "checkbox",
 			"defaultValue": true,
 			"group": "Choixpeau"
+		},
+		{
+			"id": "houseCommand",
+			"label": "Commande",
+			"description": "!maison @pseudo pour sa maison, !maison serpentard pour ses élèves. Streamer et modérateurs.",
+			"type": "text",
+			"defaultValue": "!maison",
+			"group": "Modération"
+		},
+		{
+			"id": "webhook",
+			"label": "Webhook Discord",
+			"description": "Un message par maison avec la liste des élèves, mis à jour tout seul. À créer dans un salon réservé aux modérateurs.",
+			"type": "password",
+			"defaultValue": "",
+			"group": "Modération",
+			"placeholder": "Coller l’URL"
 		},
 		{
 			"id": "theme",

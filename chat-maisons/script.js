@@ -149,17 +149,18 @@ function OnState(next) {
 	const n = last ? Number(last.n) || 0 : 0;
 	if (lastSortN !== null && n > lastSortN && ws.values.showSort && Maisons.NAMES[last.house]) AddSort(last.name, last.house);
 	lastSortN = n;
+	DiscordList.sync();
 }
 
 function PublicConfig() {
 	const s = ws.values;
-	return { rewardName: s.rewardName.trim(), refund: s.refund, random: s.random, reply: s.reply, colors: Maisons.colorsFrom(s) };
+	return { rewardName: s.rewardName.trim(), refund: s.refund, random: s.random, reply: s.reply, houseCommand: s.houseCommand.trim(), colors: Maisons.colorsFrom(s) };
 }
 
 function Connect() {
 	const { address, port } = ws.values;
 	const key = `${address}:${port}`;
-	if (link && key === linkKey) { link.publish(); return; } // pas de reconnexion inutile
+	if (link && key === linkKey) { link.publish(); DiscordList.sync(); return; } // pas de reconnexion inutile
 	if (link) link.close();
 	linkKey = key;
 	link = Maisons.connect({

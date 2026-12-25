@@ -8,6 +8,7 @@ const Maisons = (function () {
 	const VARIABLE = 'maisons';
 	const IDS = ['gryffondor', 'serpentard', 'serdaigle', 'poufsouffle'];
 	const NAMES = { gryffondor: 'Gryffondor', serpentard: 'Serpentard', serdaigle: 'Serdaigle', poufsouffle: 'Poufsouffle' };
+	const API = 2; // version attendue de l'action Streamer.bot
 	const BASE = document.currentScript.src.replace(/utils\/maisons\.js.*$/, '');
 
 	const crest = (house) => `${BASE}resources/maisons/${house}.svg`;
@@ -21,7 +22,7 @@ const Maisons = (function () {
 		return {
 			updated: Number(d.updated) || 0, config: obj(d.config), students: obj(d.students),
 			points: Object.fromEntries(IDS.map(h => [h, Math.max(0, Number(points[h]) || 0)])),
-			history: Array.isArray(d.history) ? d.history : [], lastSort: d.lastSort || null
+			history: Array.isArray(d.history) ? d.history : [], lastSort: d.lastSort || null, discord: obj(d.discord), api: Number(d.api) || 0
 		};
 	}
 
@@ -81,6 +82,8 @@ const Maisons = (function () {
 	 */
 	function connect(o) {
 		let connected = false, closed = false, state = null, timer = null;
+		let lastSent = '', lastSentAt = 0;
+		const authors = new Map(); // auteur des derniers messages (pour les suppressions)
 		const send = (args) => (connected && !o.passive ? client.doAction({ name: o.getAction() }, args) : Promise.resolve(null))
 			.catch(e => { console.error('[Maisons] Action impossible :', e); return null; });
 
@@ -107,8 +110,13 @@ const Maisons = (function () {
 			timer = setTimeout(() => {
 				const cfg = o.publish();
 				if (!connected || !state || !cfg) return;
-				if (Object.keys(cfg).some(k => JSON.stringify(cfg[k]) !== JSON.stringify(state.config[k])))
-					send({ mode: 'config', config: JSON.stringify(cfg) });
+				if (!Object.keys(cfg).some(k => JSON.stringify(cfg[k]) !== JSON.stringify(state.config[k]))) return;
+				// Ancienne action qui ignore un réglage : on n'insiste que toutes les 20 secondes
+				const json = JSON.stringify(cfg);
+				if (json === lastSent && Date.now() - lastSentAt < 20000) { timer = setTimeout(queuePublish, 20000); return; }
+				lastSent = json;
+				lastSentAt = Date.now();
+				send({ mode: 'config', config: json });
 			}, 600);
 		}
 
@@ -121,7 +129,10 @@ const Maisons = (function () {
 		client.on('Twitch.ChatMessage', ({ data }) => {
 			if (closed || !data) return;
 			const msg = chatMessage(data);
-			if (state && state.config.command && same(msg.text.trim().split(/\s+/)[0], state.config.command))
+			if (msg.id) authors.set(msg.id, { userId: msg.userId, login: msg.login });
+			if (authors.size > 1000) authors.delete(authors.keys().next().value);
+			const word = msg.text.trim().split(/\s+/)[0];
+			if (state && word && [state.config.command, state.config.houseCommand].some(c => c && same(word, c)))
 				send({ mode: 'command', msgId: 'cmd:' + msg.id, text: msg.text, by: msg.name, level: String(msg.level) });
 			if (o.onChat) o.onChat(msg);
 		});
@@ -136,6 +147,36 @@ const Maisons = (function () {
 			});
 			if (o.onReward) o.onReward(r);
 		});
+
+		// Évènements qui donnent ou retirent des points (barème appliqué par l'action)
+		const event = (kind, who, key, count) => {
+			const u = who || {};
+			const userId = String(u.id || u.userId || ''), login = String(u.login || '').toLowerCase();
+			if (closed || !state || (!userId && !login)) return;
+			send({ mode: 'event', kind, userId, login, key: String(key || ''), count: String(count || 1) });
+		};
+		const target = (d) => d.targetUser || d.target_user || { id: d.target_user_id || d.targetUserId, login: d.target_user_login || d.targetUserLogin };
+		const sub = (d) => {
+			if (d.isGift || d.is_gift || d.isFromSharedChatGuest) return;
+			const tier = d.isPrime || d.is_prime ? '1' : String(d.sub_tier || d.subTier || '').replace(/\D/g, '').charAt(0);
+			event(tier === '2' || tier === '3' ? 'sub' + tier : 'sub1', d.user, '');
+		};
+		client.on('Twitch.Sub', ({ data }) => sub(data || {}));
+		client.on('Twitch.ReSub', ({ data }) => sub(data || {}));
+		// Gift bomb : un évènement avec le total, puis un par abonnement ; seul le total compte
+		client.on('Twitch.GiftBomb', ({ data: d }) => { if (d && !d.isFromSharedChatGuest) event('gift', d.user, 'bomb' + (d.id || ''), d.total); });
+		client.on('Twitch.GiftSub', ({ data: d }) => {
+			if (!d || d.fromCommunitySubGift || d.isFromSharedChatGuest) return;
+			const r = d.recipient || {};
+			event('gift', d.user, r.id || r.login);
+		});
+		client.on('Twitch.ChatMessageDeleted', ({ data: d }) => {
+			if (!d) return;
+			const id = String(d.messageId || d.targetMessageId || '');
+			event('delete', authors.get(id) || target(d), id);
+		});
+		client.on('Twitch.UserTimedOut', ({ data }) => event('timeout', target(data || {})));
+		client.on('Twitch.UserBanned', ({ data }) => event('ban', target(data || {})));
 		Object.entries(o.on || {}).forEach(([name, fn]) => client.on(name, ({ data }) => { if (!closed && data) fn(data); }));
 
 		return {
@@ -192,5 +233,5 @@ const Maisons = (function () {
 	// Couleurs des maisons lues dans les réglages du chat (id « gryffondorColor », « gryffondorColor2 »…)
 	const colorsFrom = (values) => Object.fromEntries(IDS.map(h => [h, [values[h + 'Color'], values[h + 'Color2']]]));
 
-	return { VARIABLE, IDS, NAMES, crest, parse, empty, houseOf, connect, readable, contrast, hsl, hex, colorsFrom };
+	return { VARIABLE, API, IDS, NAMES, crest, parse, empty, houseOf, connect, readable, contrast, hsl, hex, colorsFrom };
 })();
