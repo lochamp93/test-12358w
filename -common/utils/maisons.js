@@ -11,7 +11,7 @@ const Maisons = (function () {
 	const API = 2; // version attendue de l'action Streamer.bot
 	const BASE = document.currentScript.src.replace(/utils\/maisons\.js.*$/, '');
 
-	const crest = (house) => `${BASE}resources/maisons/${house}.svg`;
+	const crest = (house) => `${BASE}resources/maisons/${house}.svg?v=2`;
 
 	function parse(raw) {
 		let d = raw;
