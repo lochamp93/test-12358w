@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+	<meta charset="UTF-8">
+	<!-- OBS garde la page en cache : rechargement automatique si une version plus récente est en ligne -->
+	<script src="../-common/utils/fresh.js?v=2026122501" data-version="2026122501" data-version-url="version.txt"></script>
+	<title>Chat des maisons</title>
+	<link rel="icon" href="../-common/resources/favicon.png" type="image/png">
+	<link rel="stylesheet" href="./style.css?v=2026122501" />
+	<script src="https://unpkg.com/@streamerbot/client/dist/streamerbot-client.js"></script>
+</head>
+
+<body>
+	<!-- Bords irréguliers du parchemin -->
+	<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+		<filter id="bords" x="-2%" y="-10%" width="104%" height="120%">
+			<feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="7" result="n" />
+			<feDisplacementMap in="SourceGraphic" in2="n" scale="9" xChannelSelector="R" yChannelSelector="G" />
+		</filter>
+	</svg>
+	<div id="chat"></div>
+
+	<script src="../-common/utils/widget-settings.js?v=2026122501"></script>
+	<script src="../-common/utils/maisons.js?v=2026122501"></script>
+	<script src="./helpers.js?v=2026122501"></script>
+	<script src="./script.js?v=2026122501"></script>
+</body>
+
+</html>

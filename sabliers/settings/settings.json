@@ -1,0 +1,341 @@
+{
+	"title": "Sabliers",
+	"livePreview": true,
+	"demo": true,
+	"design": "apple",
+	"showLogo": false,
+	"showNuttyLink": false,
+	"checkerPreview": true,
+	"importAction": "../../chat-maisons/streamerbot/import.txt",
+	"dock": true,
+	"settings": [
+		{
+			"id": "address",
+			"label": "Adresse Streamer.bot",
+			"description": "",
+			"type": "text",
+			"defaultValue": "127.0.0.1",
+			"group": "Streamer.bot"
+		},
+		{
+			"id": "port",
+			"label": "Port Streamer.bot",
+			"description": "",
+			"type": "number",
+			"defaultValue": 8080,
+			"min": 1,
+			"max": 65535,
+			"group": "Streamer.bot"
+		},
+		{
+			"id": "importString",
+			"label": "Code d’import",
+			"description": "",
+			"type": "import-string",
+			"group": "Streamer.bot"
+		},
+		{
+			"id": "actionName",
+			"label": "Nom de l’action",
+			"description": "",
+			"type": "sb-actions",
+			"defaultValue": "Maisons | Gérer",
+			"group": "Streamer.bot"
+		},
+		{
+			"id": "previewAdd",
+			"label": "Ajouter 10 points",
+			"description": "",
+			"type": "button",
+			"callFunction": "PreviewAdd",
+			"group": "Aperçu"
+		},
+		{
+			"id": "previewBig",
+			"label": "Ajouter 100 points",
+			"description": "",
+			"type": "button",
+			"callFunction": "PreviewBig",
+			"group": "Aperçu"
+		},
+		{
+			"id": "previewSub",
+			"label": "Retirer 20 points",
+			"description": "",
+			"type": "button",
+			"callFunction": "PreviewSub",
+			"group": "Aperçu"
+		},
+		{
+			"id": "previewHide",
+			"label": "Masquer (animation de sortie)",
+			"description": "",
+			"type": "button",
+			"callFunction": "PreviewHide",
+			"link": true,
+			"group": "Aperçu",
+			"showIf": {
+				"id": "display",
+				"value": "change"
+			}
+		},
+		{
+			"id": "command",
+			"label": "Commande",
+			"description": "!points serpentard 10, !points @pseudo -5, ou !points seul pour les scores",
+			"type": "text",
+			"defaultValue": "!points",
+			"group": "Points"
+		},
+		{
+			"id": "permission",
+			"label": "Qui peut l’utiliser",
+			"description": "",
+			"type": "select",
+			"defaultValue": "30",
+			"options": [
+				{
+					"value": "40",
+					"label": "Streamer"
+				},
+				{
+					"value": "30",
+					"label": "Modérateurs"
+				},
+				{
+					"value": "20",
+					"label": "VIP"
+				},
+				{
+					"value": "10",
+					"label": "Tout le monde"
+				}
+			],
+			"group": "Points"
+		},
+		{
+			"id": "announce",
+			"label": "Annoncer les points dans le chat",
+			"description": "Depuis la commande et depuis le dock",
+			"type": "checkbox",
+			"defaultValue": true,
+			"group": "Points"
+		},
+		{
+			"id": "fill",
+			"label": "Remplissage",
+			"description": "Sablier plein : un nombre de points fixe, ou le score de la maison en tête",
+			"type": "select",
+			"defaultValue": "goal",
+			"options": [
+				{
+					"value": "goal",
+					"label": "Objectif fixe"
+				},
+				{
+					"value": "leader",
+					"label": "Maison en tête"
+				}
+			],
+			"group": "Sabliers"
+		},
+		{
+			"id": "goal",
+			"label": "Points pour un sablier plein",
+			"description": "",
+			"type": "number",
+			"defaultValue": 500,
+			"min": 1,
+			"max": 1000000,
+			"group": "Sabliers",
+			"showIf": {
+				"id": "fill",
+				"value": "goal"
+			}
+		},
+		{
+			"id": "display",
+			"label": "Affichage",
+			"description": "",
+			"type": "select",
+			"defaultValue": "always",
+			"options": [
+				{
+					"value": "always",
+					"label": "Permanent"
+				},
+				{
+					"value": "change",
+					"label": "À chaque changement"
+				}
+			],
+			"group": "Sabliers"
+		},
+		{
+			"id": "displayDuration",
+			"label": "Durée d’affichage",
+			"description": "En secondes",
+			"type": "number",
+			"defaultValue": 8,
+			"min": 2,
+			"max": 120,
+			"group": "Sabliers",
+			"showIf": {
+				"id": "display",
+				"value": "change"
+			}
+		},
+		{
+			"id": "stone",
+			"label": "Support en pierre",
+			"description": "",
+			"type": "checkbox",
+			"defaultValue": true,
+			"group": "Sabliers"
+		},
+		{
+			"id": "showCrest",
+			"label": "Blason",
+			"description": "",
+			"type": "checkbox",
+			"defaultValue": true,
+			"group": "Sabliers"
+		},
+		{
+			"id": "showName",
+			"label": "Nom de la maison",
+			"description": "",
+			"type": "checkbox",
+			"defaultValue": true,
+			"group": "Sabliers"
+		},
+		{
+			"id": "showScore",
+			"label": "Score",
+			"description": "",
+			"type": "checkbox",
+			"defaultValue": true,
+			"group": "Sabliers"
+		},
+		{
+			"id": "crown",
+			"label": "Couronne sur la maison en tête",
+			"description": "",
+			"type": "checkbox",
+			"defaultValue": false,
+			"group": "Sabliers"
+		},
+		{
+			"id": "font",
+			"label": "Police",
+			"description": "Vide : police du décor",
+			"type": "font",
+			"defaultValue": "",
+			"group": "Texte",
+			"showIf": {
+				"any": [
+					"showName",
+					"showScore"
+				]
+			}
+		},
+		{
+			"id": "fontSize",
+			"label": "Taille du texte",
+			"description": "En pixels",
+			"type": "number",
+			"defaultValue": 28,
+			"min": 10,
+			"max": 48,
+			"group": "Texte",
+			"showIf": {
+				"any": [
+					"showName",
+					"showScore"
+				]
+			}
+		},
+		{
+			"id": "textColor",
+			"label": "Couleur du texte",
+			"description": "",
+			"type": "color",
+			"defaultValue": "#FFFFFF",
+			"group": "Texte",
+			"showIf": {
+				"any": [
+					"showName",
+					"showScore"
+				]
+			}
+		},
+		{
+			"id": "gems",
+			"label": "Chute des gemmes",
+			"description": "",
+			"type": "checkbox",
+			"defaultValue": true,
+			"group": "Animations"
+		},
+		{
+			"id": "floating",
+			"label": "Points gagnés ou perdus",
+			"description": "« +10 » qui s’élève au-dessus du sablier",
+			"type": "checkbox",
+			"defaultValue": true,
+			"group": "Animations"
+		},
+		{
+			"id": "animIn",
+			"label": "Entrée",
+			"description": "",
+			"type": "select",
+			"defaultValue": "fade",
+			"options": [
+				{
+					"value": "fade",
+					"label": "Fondu"
+				},
+				{
+					"value": "rise",
+					"label": "Montée depuis le bas"
+				},
+				{
+					"value": "none",
+					"label": "Aucune"
+				}
+			],
+			"group": "Animations",
+			"showIf": {
+				"id": "display",
+				"value": "change"
+			}
+		},
+		{
+			"id": "animOut",
+			"label": "Sortie",
+			"description": "",
+			"type": "select",
+			"defaultValue": "fade",
+			"options": [
+				{
+					"value": "fade",
+					"label": "Fondu"
+				},
+				{
+					"value": "rise",
+					"label": "Descente vers le bas"
+				},
+				{
+					"value": "none",
+					"label": "Aucune"
+				}
+			],
+			"group": "Animations",
+			"showIf": {
+				"id": "display",
+				"value": "change"
+			}
+		}
+	]
+}

@@ -1,0 +1,250 @@
+/* Sabliers : dock OBS, DA Streamertools (s'appuie sur -common/styles/apple.css), thème sombre */
+
+html,
+body {
+	min-height: 100%;
+	margin: 0;
+}
+
+body {
+	padding: 0 12px 20px;
+	box-sizing: border-box;
+	font-size: 15px;
+}
+
+[hidden] { display: none !important; }
+
+.card,
+.group,
+.panel {
+	background: var(--ui-bg-elevated);
+	border-radius: var(--ui-radius);
+}
+
+.secondary,
+.muted { color: var(--ui-text-secondary); }
+.muted { font-size: 13px; margin: 6px 4px; }
+
+/* ---------- En-tête ---------- */
+
+#header {
+	position: sticky;
+	top: 0;
+	z-index: 5;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0 -12px 12px;
+	padding: 12px;
+	background: var(--ui-bg);
+}
+
+.dock-title {
+	flex: 1;
+	font-family: var(--ui-font-display);
+	font-size: 17px;
+	font-weight: 600;
+}
+
+/* Connexion Streamer.bot : simple point */
+.status {
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: var(--ui-red);
+	flex-shrink: 0;
+}
+.status.on { background: var(--ui-green); }
+
+html.apple a.ui-icon.icon-link {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	width: 32px;
+	height: 32px;
+	border-radius: 50%;
+	background: var(--ui-glass);
+	box-shadow: var(--ui-glass-shadow);
+	color: var(--ui-text-secondary);
+	text-decoration: none;
+}
+html.apple a.ui-icon.icon-link svg { width: 18px; height: 18px; fill: currentColor; }
+html.apple a.ui-icon.icon-link:active { filter: brightness(.94); }
+
+/* ---------- Bandeaux ---------- */
+
+.panel {
+	padding: 14px 16px;
+	margin-bottom: 12px;
+	font-size: 13px;
+	line-height: 1.45;
+}
+.panel.warning strong { display: block; font-size: 15px; margin-bottom: 4px; }
+.panel.warning strong::before {
+	content: "";
+	display: inline-block;
+	width: 8px;
+	height: 8px;
+	margin-right: 6px;
+	border-radius: 50%;
+	background: var(--ui-orange);
+	vertical-align: 1px;
+}
+.panel p, .panel ol { margin: 6px 0; color: var(--ui-text-secondary); }
+.panel ol { padding-left: 18px; }
+.panel .row { margin-top: 10px; }
+
+code {
+	font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+	font-size: 12px;
+	background: var(--ui-fill);
+	padding: 1px 5px;
+	border-radius: 6px;
+}
+
+.row { display: flex; gap: 8px; }
+.row > * { flex: 1; min-width: 0; }
+.ws-fields > input { flex: 1 1 0; }
+
+html.apple a.button-link {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	height: 44px;
+	padding: 0 18px;
+	border-radius: 999px;
+	background: var(--ui-accent);
+	color: #fff;
+	font-weight: 600;
+	text-decoration: none;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+#main.disabled { opacity: 0.4; pointer-events: none; }
+
+/* ---------- Listes ---------- */
+
+/* Onglets, puis « Effacer » à droite, juste au-dessus de la liste */
+#tabs { margin: 0 0 14px; }
+.clear-row { display: flex; justify-content: flex-end; min-height: 8px; padding: 6px 6px 6px; }
+html.apple button.text-link {
+	width: auto;
+	height: auto;
+	padding: 0 2px;
+	background: none;
+	box-shadow: none;
+	color: var(--ui-accent);
+	font-size: 13px;
+	font-weight: 500;
+	flex-shrink: 0;
+	cursor: pointer;
+}
+html.apple button.text-link:hover { background: none; text-decoration: underline; }
+html.apple button.text-link.confirming { color: var(--ui-red); font-weight: 600; }
+
+.group { overflow: hidden; margin-bottom: 10px; }
+.group:empty { display: none; }
+
+/* Boutons texte en bleu (actions de ligne) */
+html.apple button.text-button {
+	background: none;
+	box-shadow: none;
+	padding: 0;
+	height: auto;
+	color: var(--ui-accent);
+	font-weight: 500;
+	white-space: nowrap;
+}
+html.apple .group > button.text-button { display: block; width: 100%; padding: 14px 16px; text-align: left; }
+html.apple button.text-button.danger-text { color: var(--ui-red); text-align: center !important; }
+html.apple button.text-button.confirming { font-weight: 700; }
+html.apple .section > button.text-button { margin: 4px; }
+
+/* Icônes de ligne */
+html.apple button.row-icon {
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	background: none;
+	box-shadow: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+}
+html.apple button.row-icon svg { width: 17px; height: 19px; fill: currentColor; }
+html.apple button.row-icon.trash { color: var(--ui-red); }
+html.apple button.row-icon.confirming { background: var(--ui-red); color: #fff; border-radius: 50%; }
+
+html.apple button.row-icon.discord img { width: 18px; height: 18px; border-radius: 4px; display: block; }
+html.apple button.row-icon:hover { background: var(--ui-fill); border-radius: 50%; }
+html.apple button.row-icon.trash.confirming:hover { background: var(--ui-red); }
+
+/* ---------- Maisons ---------- */
+
+.house { display: grid; grid-template-columns: 36px 1fr auto; align-items: center; gap: 8px 10px; padding: 12px 14px; }
+.group > * + * { box-shadow: inset 0 0.5px 0 var(--ui-separator); }
+.crest { width: 36px; height: 36px; border-radius: 8px; display: block; }
+.house .name { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.house .points { font-family: var(--ui-font-display); font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.steps { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+html.apple .steps button, html.apple .quick button { height: 36px; padding: 0; min-width: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.free { display: flex; align-items: center; gap: 8px; padding: 10px 14px; }
+.free .label { flex: 1; min-width: 60px; }
+html.apple .free input { width: 74px; flex: none; text-align: right; }
+html.apple button.crest-button { flex: none; width: 36px; height: 36px; padding: 0; border-radius: 8px; background: none; box-shadow: none; }
+
+.last { display: flex; align-items: center; gap: 8px; min-height: 36px; margin: 0 2px 14px 4px; font-size: 13px; color: var(--ui-text-secondary); }
+.last span { flex: 1; min-width: 0; }
+html.apple button.round { flex: none; width: 36px; height: 36px; padding: 0; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--ui-fill-strong); color: var(--ui-text); }
+html.apple button.round svg { width: 17px; height: 17px; fill: currentColor; }
+
+h2 { margin: 0; flex: 1; font-family: var(--ui-font-display); font-size: 15px; font-weight: 600; }
+.section-head { display: flex; align-items: center; min-height: 28px; padding: 0 6px 4px 4px; }
+
+/* ---------- Viewers ---------- */
+
+.viewer { display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: 2px 10px; padding: 10px 12px 10px 14px; }
+.viewer .crest { width: 28px; height: 28px; border-radius: 6px; }
+.viewer .none { width: 28px; height: 28px; border-radius: 6px; background: var(--ui-fill-strong); }
+.viewer .info { min-width: 0; }
+.viewer .who { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.viewer .text { font-size: 13px; color: var(--ui-text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.quick { display: flex; gap: 4px; }
+html.apple .quick button { width: 38px; font-size: 13px; }
+
+.add { display: flex; gap: 8px; margin-bottom: 14px; }
+html.apple .add input { flex: 1; min-width: 0; }
+html.apple .add select { flex: none; width: 128px; }
+html.apple .add button { flex: none; }
+html.apple .viewer select { width: 122px; }
+.student-actions { display: flex; align-items: center; gap: 2px; }
+html.apple #search { width: 100%; box-sizing: border-box; margin-bottom: 10px; }
+
+/* ---------- Notification ---------- */
+
+#toast {
+	position: fixed;
+	left: 50%;
+	bottom: 14px;
+	transform: translateX(-50%) translateY(8px);
+	background: var(--ui-bg-elevated);
+	color: var(--ui-text);
+	box-shadow: var(--ui-shadow-pop);
+	padding: 10px 16px;
+	border-radius: 999px;
+	font-size: 13px;
+	font-weight: 600;
+	opacity: 0;
+	transition: opacity .2s, transform .2s;
+	pointer-events: none;
+	max-width: 90vw;
+	text-align: center;
+	z-index: 10;
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+

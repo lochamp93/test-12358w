@@ -1,0 +1,60 @@
+/* Sabliers : overlay */
+@font-face { font-family: "Cormorant Garamond"; src: url("../-common/resources/fonts/CormorantGaramond-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+
+html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
+
+#stage {
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	width: 1000px;
+	height: var(--stage-h);
+	margin: calc(var(--stage-h) / -2) 0 0 -500px;
+	transform: scale(var(--scale, 1)) translateY(0);
+	opacity: 1;
+	transition: opacity .5s, transform .6s cubic-bezier(.3, .8, .3, 1);
+}
+#stage.hidden { opacity: 0; }
+#stage.rise.hidden { transform: scale(var(--scale, 1)) translateY(110%); opacity: 1; }
+#stage.instant { transition: none; }
+
+#stone svg { display: block; }
+.no-stone #stone { display: none; }
+
+.house { position: absolute; top: 0; width: 208px; height: 100%; text-align: center; }
+.house canvas { position: absolute; left: 9px; top: 100px; width: 190px; height: 520px; }
+.no-stone .house canvas { filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .55)); }
+.crown { position: absolute; left: 50%; top: 30px; width: 74px; margin-left: -37px; opacity: 0; transform: translateY(-14px) scale(.8); transition: opacity .4s, transform .4s; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .6)); }
+.crown svg { display: block; }
+.leader .crown { opacity: 1; transform: none; }
+
+.plate {
+	position: absolute; top: 658px; left: -12px; right: -12px;
+	font-family: var(--font), "Cormorant Garamond", Georgia, serif;
+	font-weight: 700; font-size: var(--size); line-height: 1.12; color: var(--text);
+	text-shadow: 0 2px 3px rgba(0, 0, 0, .85), 0 0 2px rgba(0, 0, 0, .8);
+}
+.plate img { display: block; width: 72px; height: 72px; margin: 0 auto 4px; border-radius: 12px; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .6)); }
+.name { white-space: nowrap; }
+.score { font-size: 1.35em; font-variant-numeric: lining-nums tabular-nums; }
+
+.delta {
+	position: absolute; left: 0; right: 0; top: 330px;
+	font-family: var(--font), "Cormorant Garamond", Georgia, serif;
+	font-variant-numeric: lining-nums; font-weight: 700; font-size: 60px; color: #fff; pointer-events: none;
+	text-shadow: 0 0 14px var(--glow), 0 2px 5px #000, 0 0 3px #000;
+	animation: delta 2.4s ease-out both;
+}
+@keyframes delta {
+	0% { opacity: 0; transform: translateY(40px) scale(.6); }
+	15% { opacity: 1; transform: translateY(0) scale(1.08); }
+	70% { opacity: 1; }
+	100% { opacity: 0; transform: translateY(-150px); }
+}
+.delta.minus { animation-name: delta-minus; }
+@keyframes delta-minus {
+	0% { opacity: 0; transform: translateY(-40px) scale(.6); }
+	15% { opacity: .95; transform: translateY(0); }
+	70% { opacity: .95; }
+	100% { opacity: 0; transform: translateY(120px); }
+}

@@ -1,0 +1,103 @@
+/* Chat des maisons : overlay */
+
+@font-face { font-family: "Alegreya"; src: url("../-common/resources/fonts/Alegreya-Medium.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Alegreya"; src: url("../-common/resources/fonts/Alegreya-ExtraBold.woff2") format("woff2"); font-weight: 800; font-display: swap; }
+@font-face { font-family: "Cormorant Garamond"; src: url("../-common/resources/fonts/CormorantGaramond-SemiBold.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Cormorant Garamond"; src: url("../-common/resources/fonts/CormorantGaramond-Bold.woff2") format("woff2"); font-weight: 700 800; font-display: swap; }
+
+@font-face { font-family: "SF Pro Overlay"; src: local("SF Pro Text Medium"), local("SFProText-Medium"), url("../-common/resources/fonts/SF-Pro-Text-Medium.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "SF Pro Overlay"; src: local("SF Pro Text Bold"), local("SFProText-Bold"), url("../-common/resources/fonts/SF-Pro-Text-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+
+html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
+
+#chat {
+	position: absolute;
+	inset: auto 0 0 0;
+	padding: 12px;
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	font-family: var(--font), var(--theme-font), "Segoe UI", sans-serif;
+	font-size: var(--size);
+	font-weight: 500;
+	line-height: 1.4;
+	color: var(--ink);
+}
+
+.msg { position: relative; margin-top: .4em; overflow-wrap: anywhere; }
+.msg .bg { position: absolute; inset: 0; z-index: -1; opacity: var(--bg-opacity); display: none; }
+.msg { isolation: isolate; }
+
+.who { font-weight: 700; color: var(--name, var(--ink)); }
+.head img { vertical-align: middle; }
+.crest { width: var(--crest); height: var(--crest); margin-right: .3em; }
+.avatar { width: 1.4em; height: 1.4em; border-radius: 50%; margin-right: .3em; object-fit: cover; }
+.badge { width: 1.05em; height: 1.05em; margin-right: .25em; }
+.emote { height: 1.5em; vertical-align: middle; }
+
+/* ---------- Épuré et Gélules : texte seul, ombre portée ---------- */
+
+.epure, .gelules { --theme-font: "SF Pro Overlay"; text-shadow: 0 0 3px rgba(0, 0, 0, .75), 0 1px 3px rgba(0, 0, 0, .9); }
+:is(.epure, .gelules) :is(.crest, .badge, .avatar) { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .6)); }
+.epure .who::after, .gelules .msg:not([data-house]) .who::after { content: " :"; }
+.gelules .msg[data-house] .who {
+	display: inline-block;
+	padding: .08em .6em;
+	line-height: 1.3;
+	border-radius: 999px;
+	background: var(--pill);
+	color: var(--pill-text);
+	box-shadow: inset 0 0 0 .08em color-mix(in srgb, var(--pill-text) 60%, transparent), 0 1px 4px rgba(0, 0, 0, .5);
+	text-shadow: none;
+}
+
+/* ---------- Parchemin ---------- */
+
+.parchemin { --theme-font: "Alegreya", Georgia, serif; --ink: #33200f; }
+.parchemin .msg { padding: .45em .85em .5em; margin-top: .35em; }
+.parchemin .bg {
+	display: block;
+	filter: url(#bords) drop-shadow(0 2px 3px rgba(0, 0, 0, .45));
+	background:
+		radial-gradient(ellipse at 12% 20%, rgba(150, 100, 40, .22), transparent 38%),
+		radial-gradient(ellipse at 85% 80%, rgba(130, 80, 30, .25), transparent 42%),
+		linear-gradient(100deg, #dcc391, #efdfb6 18%, #f0e1ba 80%, #d8bd88);
+	box-shadow: inset 0 0 .9em rgba(110, 65, 20, .5);
+}
+:is(.parchemin, .grimoire) .head { display: block; line-height: 1.25; }
+:is(.parchemin, .grimoire) .who { font-weight: 800; font-size: 1.08em; }
+
+/* ---------- Grimoire ---------- */
+
+.grimoire { --theme-font: "Cormorant Garamond", Georgia, serif; --ink: #f1e4c6; font-weight: 600; font-size: calc(var(--size) * 1.08); }
+.grimoire .msg { padding: .5em .95em .6em; }
+.grimoire .bg {
+	display: block;
+	border-radius: 5px;
+	background: radial-gradient(ellipse at 50% 0%, #46291a, #26150e 75%);
+	box-shadow: inset 0 0 0 1px #120a06, inset 0 0 0 4px #2b1810, inset 0 0 0 5px #b98d43, inset 0 0 1.2em rgba(0, 0, 0, .55), 0 2px 5px rgba(0, 0, 0, .5);
+}
+
+/* ---------- Arrivée dans une maison ---------- */
+
+.msg.sort { display: flex; align-items: center; gap: .6em; padding: .5em .9em; margin: .5em 0 .1em; color: var(--pill-text); text-shadow: none; }
+.msg.sort .bg {
+	display: block; opacity: 1; filter: none; border-radius: .7em;
+	background: linear-gradient(100deg, var(--pill), color-mix(in srgb, var(--pill) 78%, #000));
+	box-shadow: inset 0 0 0 .09em var(--pill-text), 0 2px 8px rgba(0, 0, 0, .5);
+}
+.msg.sort .crest { width: 2.2em; height: 2.2em; margin: 0; flex-shrink: 0; }
+.msg.sort b { font-weight: 800; }
+
+/* ---------- Animations ---------- */
+
+.in-fade { animation: fade var(--anim) ease-out both; }
+.in-slide { animation: slide var(--anim) cubic-bezier(.2, .8, .3, 1) both; }
+.in-ink { animation: ink var(--anim) ease-out both; -webkit-mask: linear-gradient(100deg, #000 40%, transparent 60%) 0 0 / 260% 100% no-repeat; mask: linear-gradient(100deg, #000 40%, transparent 60%) 0 0 / 260% 100% no-repeat; }
+.out { transition: opacity .4s; opacity: 0; }
+@keyframes fade { from { opacity: 0; } }
+@keyframes slide { from { opacity: 0; transform: translateX(-40px); } }
+@keyframes ink {
+	from { -webkit-mask-position: 100% 0; mask-position: 100% 0; filter: blur(5px); opacity: .2; }
+	to { -webkit-mask-position: 0 0; mask-position: 0 0; filter: blur(0); opacity: 1; }
+}

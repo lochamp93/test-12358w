@@ -1,0 +1,358 @@
+{
+	"title": "Chat des maisons",
+	"livePreview": true,
+	"demo": true,
+	"design": "apple",
+	"showLogo": false,
+	"showNuttyLink": false,
+	"checkerPreview": true,
+	"importAction": "../streamerbot/import.txt",
+	"settings": [
+		{
+			"id": "address",
+			"label": "Adresse Streamer.bot",
+			"description": "",
+			"type": "text",
+			"defaultValue": "127.0.0.1",
+			"group": "Streamer.bot"
+		},
+		{
+			"id": "port",
+			"label": "Port Streamer.bot",
+			"description": "",
+			"type": "number",
+			"defaultValue": 8080,
+			"min": 1,
+			"max": 65535,
+			"group": "Streamer.bot"
+		},
+		{
+			"id": "importString",
+			"label": "Code d’import",
+			"description": "",
+			"type": "import-string",
+			"group": "Streamer.bot"
+		},
+		{
+			"id": "actionName",
+			"label": "Nom de l’action",
+			"description": "",
+			"type": "sb-actions",
+			"defaultValue": "Maisons | Gérer",
+			"group": "Streamer.bot"
+		},
+		{
+			"id": "previewHouses",
+			"label": "Un message par maison",
+			"description": "",
+			"type": "button",
+			"callFunction": "PreviewHouses",
+			"group": "Aperçu"
+		},
+		{
+			"id": "previewMuggle",
+			"label": "Message sans maison",
+			"description": "",
+			"type": "button",
+			"callFunction": "PreviewMuggle",
+			"group": "Aperçu"
+		},
+		{
+			"id": "previewLong",
+			"label": "Message long",
+			"description": "",
+			"type": "button",
+			"callFunction": "PreviewLong",
+			"group": "Aperçu"
+		},
+		{
+			"id": "previewSort",
+			"label": "Arrivée dans une maison",
+			"description": "",
+			"type": "button",
+			"callFunction": "PreviewSort",
+			"group": "Aperçu"
+		},
+		{
+			"id": "rewardName",
+			"label": "Nom de la récompense",
+			"description": "Le même nom que dans Streamer.bot, avec un texte à saisir par le viewer",
+			"type": "text",
+			"defaultValue": "Choixpeau magique",
+			"group": "Choixpeau"
+		},
+		{
+			"id": "refund",
+			"label": "Rembourser si refusé",
+			"description": "Maison déjà choisie ou texte incompris. La récompense doit être créée depuis Streamer.bot.",
+			"type": "checkbox",
+			"defaultValue": true,
+			"group": "Choixpeau"
+		},
+		{
+			"id": "random",
+			"label": "Répartition au hasard",
+			"description": "Le Choixpeau choisit quand le viewer écrit « hasard »",
+			"type": "checkbox",
+			"defaultValue": true,
+			"group": "Choixpeau"
+		},
+		{
+			"id": "reply",
+			"label": "Réponse du bot dans le chat",
+			"description": "",
+			"type": "checkbox",
+			"defaultValue": true,
+			"group": "Choixpeau"
+		},
+		{
+			"id": "showSort",
+			"label": "Annoncer les arrivées dans l’overlay",
+			"description": "",
+			"type": "checkbox",
+			"defaultValue": true,
+			"group": "Choixpeau"
+		},
+		{
+			"id": "theme",
+			"label": "Style",
+			"description": "",
+			"type": "select",
+			"defaultValue": "epure",
+			"options": [
+				{
+					"value": "epure",
+					"label": "Épuré"
+				},
+				{
+					"value": "gelules",
+					"label": "Gélules"
+				},
+				{
+					"value": "parchemin",
+					"label": "Parchemin"
+				},
+				{
+					"value": "grimoire",
+					"label": "Grimoire"
+				}
+			],
+			"group": "Style"
+		},
+		{
+			"id": "font",
+			"label": "Police",
+			"description": "Vide : la police du style",
+			"type": "font",
+			"defaultValue": "",
+			"group": "Style"
+		},
+		{
+			"id": "fontSize",
+			"label": "Taille du texte",
+			"description": "En pixels",
+			"type": "number",
+			"defaultValue": 24,
+			"min": 10,
+			"max": 100,
+			"group": "Style"
+		},
+		{
+			"id": "bgOpacity",
+			"label": "Opacité du fond",
+			"description": "En %",
+			"type": "number",
+			"defaultValue": 95,
+			"min": 0,
+			"max": 100,
+			"group": "Style",
+			"showIf": {
+				"id": "theme",
+				"value": [
+					"parchemin",
+					"grimoire"
+				]
+			}
+		},
+		{
+			"id": "messageColor",
+			"label": "Couleur du message",
+			"description": "Et des pseudos sans maison",
+			"type": "color",
+			"defaultValue": "#FFFFFF",
+			"group": "Style",
+			"showIf": {
+				"id": "theme",
+				"value": [
+					"epure",
+					"gelules"
+				]
+			}
+		},
+		{
+			"id": "showCrest",
+			"label": "Blason devant le pseudo",
+			"description": "",
+			"type": "checkbox",
+			"defaultValue": true,
+			"group": "Maisons"
+		},
+		{
+			"id": "crestSize",
+			"label": "Taille du blason",
+			"description": "En pixels",
+			"type": "number",
+			"defaultValue": 32,
+			"min": 10,
+			"max": 72,
+			"group": "Maisons",
+			"showIf": "showCrest"
+		},
+		{
+			"id": "gryffondorColor",
+			"label": "Gryffondor",
+			"description": "Éclaircie ou assombrie si besoin pour rester lisible",
+			"type": "color",
+			"defaultValue": "#AE0001",
+			"group": "Maisons"
+		},
+		{
+			"id": "gryffondorColor2",
+			"label": "Gryffondor, seconde couleur",
+			"description": "",
+			"type": "color",
+			"defaultValue": "#EEBA30",
+			"group": "Maisons"
+		},
+		{
+			"id": "serpentardColor",
+			"label": "Serpentard",
+			"description": "",
+			"type": "color",
+			"defaultValue": "#2A623D",
+			"group": "Maisons"
+		},
+		{
+			"id": "serpentardColor2",
+			"label": "Serpentard, seconde couleur",
+			"description": "",
+			"type": "color",
+			"defaultValue": "#AAAAAA",
+			"group": "Maisons"
+		},
+		{
+			"id": "serdaigleColor",
+			"label": "Serdaigle",
+			"description": "",
+			"type": "color",
+			"defaultValue": "#222F5B",
+			"group": "Maisons"
+		},
+		{
+			"id": "serdaigleColor2",
+			"label": "Serdaigle, seconde couleur",
+			"description": "",
+			"type": "color",
+			"defaultValue": "#946B2D",
+			"group": "Maisons"
+		},
+		{
+			"id": "poufsouffleColor",
+			"label": "Poufsouffle",
+			"description": "",
+			"type": "color",
+			"defaultValue": "#FFD800",
+			"group": "Maisons"
+		},
+		{
+			"id": "poufsouffleColor2",
+			"label": "Poufsouffle, seconde couleur",
+			"description": "",
+			"type": "color",
+			"defaultValue": "#372E29",
+			"group": "Maisons"
+		},
+		{
+			"id": "showBadges",
+			"label": "Badges Twitch",
+			"description": "",
+			"type": "checkbox",
+			"defaultValue": true,
+			"group": "Affichage"
+		},
+		{
+			"id": "showAvatar",
+			"label": "Avatar",
+			"description": "",
+			"type": "checkbox",
+			"defaultValue": false,
+			"group": "Affichage"
+		},
+		{
+			"id": "excludeCommands",
+			"label": "Masquer les commandes",
+			"description": "Messages qui commencent par !",
+			"type": "checkbox",
+			"defaultValue": true,
+			"group": "Affichage"
+		},
+		{
+			"id": "ignoreChatters",
+			"label": "Utilisateurs ignorés",
+			"description": "Pseudos séparés par des virgules",
+			"type": "text",
+			"defaultValue": "",
+			"group": "Affichage"
+		},
+		{
+			"id": "hideAfter",
+			"label": "Masquer après",
+			"description": "En secondes. 0 : jamais.",
+			"type": "number",
+			"defaultValue": 0,
+			"min": 0,
+			"max": 3600,
+			"group": "Affichage"
+		},
+		{
+			"id": "animIn",
+			"label": "Entrée",
+			"description": "",
+			"type": "select",
+			"defaultValue": "ink",
+			"options": [
+				{
+					"value": "ink",
+					"label": "Encre qui apparaît"
+				},
+				{
+					"value": "fade",
+					"label": "Fondu"
+				},
+				{
+					"value": "slide",
+					"label": "Glissement"
+				},
+				{
+					"value": "none",
+					"label": "Aucune"
+				}
+			],
+			"group": "Animations"
+		},
+		{
+			"id": "animDuration",
+			"label": "Durée",
+			"description": "En millisecondes",
+			"type": "number",
+			"defaultValue": 500,
+			"min": 100,
+			"max": 3000,
+			"group": "Animations",
+			"showIf": {
+				"id": "animIn",
+				"notValue": "none"
+			}
+		}
+	]
+}
