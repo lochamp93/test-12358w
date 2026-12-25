@@ -1,0 +1,480 @@
+/*
+ * Dessin : page de dessin en ligne, avec export en PNG ou en lien.
+ *
+ * Le dessin est une liste d'opérations (traits, remplissages, effacements) dont les
+ * coordonnées partent du centre de la feuille : annuler, rétablir et changer de format
+ * consistent à rejouer la liste. Le fond n'est appliqué qu'à l'affichage et à l'export.
+ */
+'use strict';
+
+const $ = (id) => document.getElementById(id);
+const FORMATS = { landscape: [1280, 720], square: [1000, 1000] };
+const COLORS = ['#000000', '#FFFFFF', '#8E8E93', '#FF383C', '#FF8D28', '#FFCC00', '#34C759', '#0088FF', '#CB30E0', '#AC7F5E'];
+const HIGHLIGHT_ALPHA = 0.4;
+const CHECKPOINT_EVERY = 12;	// une image de reprise toutes les 12 opérations
+const DRAFT_KEY = 'dessin-brouillon';
+const API = String(window.DESSIN_API || '').replace(/\/+$/, '');
+
+const drawing = $('drawing'), live = $('live'), sheet = $('sheet'), cursor = $('cursor');
+const ctx = drawing.getContext('2d', { willReadFrequently: true });
+const liveCtx = live.getContext('2d');
+
+const state = {
+	tool: 'pen',
+	color: '#000000',
+	sizes: { pen: 10, highlighter: 40, eraser: 50 },
+	format: 'landscape',
+	background: 'color',
+	backgroundColor: '#FFFFFF',
+};
+let ops = [];
+let redoStack = [];
+let checkpoints = [];	// [{ count, canvas }]
+let stroke = null;		// trait en cours
+let sentUrl = '';		// lien du dessin actuel, s'il a déjà été envoyé
+let sending = false;
+
+/* ---------- Icônes ---------- */
+
+// Provisoires : à remplacer par les symboles SF quand ils seront dans -common/resources/icons
+const line = (d) => `<svg class="line" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const TOOL_ICONS = {
+	pen: line('M4 20l1.2-4.6L16.6 4a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8 4 20zM14.5 6.1l3.4 3.4'),
+	highlighter: line('M9 13.5L16.5 4l4 3.4-8 9.1-3.5-3zM9 13.5l-1.2 3.3 2 1.7 2.7-2M7.8 16.8L5 20h3.6l1.2-1.5M13 21h8'),
+	eraser: line('M8.5 19.5L3.9 15a1.6 1.6 0 0 1 0-2.3l8.3-8.3a1.6 1.6 0 0 1 2.3 0l5.1 5.1a1.6 1.6 0 0 1 0 2.3l-7.7 7.7H8.5zM8 8.6l7.4 7.4M8.5 19.5H20'),
+	fill: line('M10.5 4.5l8 8-6.6 6.6a1.6 1.6 0 0 1-2.3 0L3.9 13.400a1.6 1.6 0 0 1 0-2.300l6.6-6.600zM10.5 4.500L8 2M3.8 12.500h14.700M20.5 15.500s-1.8 2.3-1.8 3.600a1.8 1.8 0 0 0 3.6 0c0-1.3-1.8-3.6-1.8-3.600z'),
+	undo: line('M8.5 14L4 9.5 8.5 5M4 9.500h10a5.5 5.5 0 0 1 0 11h-3'),
+	redo: line('M15.5 14L20 9.5 15.5 5M20 9.500H10a5.5 5.5 0 0 0 0 11h3'),
+};
+
+/* ---------- Rendu ---------- */
+
+function makeCanvas() {
+	const c = document.createElement('canvas');
+	c.width = drawing.width;
+	c.height = drawing.height;
+	return c;
+}
+
+// Trace un trait lissé (courbes passant par le milieu des points)
+function tracePath(c, op, color) {
+	const ox = drawing.width / 2, oy = drawing.height / 2, p = op.p;
+	c.lineCap = c.lineJoin = 'round';
+	c.lineWidth = op.s;
+	c.strokeStyle = c.fillStyle = color;
+	c.beginPath();
+	if (p.length <= 2) {
+		c.arc(p[0] + ox, p[1] + oy, op.s / 2, 0, Math.PI * 2);
+		c.fill();
+		return;
+	}
+	c.moveTo(p[0] + ox, p[1] + oy);
+	for (let i = 2; i < p.length - 2; i += 2)
+		c.quadraticCurveTo(p[i] + ox, p[i + 1] + oy, (p[i] + p[i + 2]) / 2 + ox, (p[i + 1] + p[i + 3]) / 2 + oy);
+	c.lineTo(p[p.length - 2] + ox, p[p.length - 1] + oy);
+	c.stroke();
+}
+
+function applyOp(op) {
+	ctx.save();
+	if (op.t === 'clear') ctx.clearRect(0, 0, drawing.width, drawing.height);
+	else if (op.t === 'fill') floodFill(op);
+	else {
+		if (op.t === 'eraser') ctx.globalCompositeOperation = 'destination-out';
+		if (op.t === 'highlighter') ctx.globalAlpha = HIGHLIGHT_ALPHA;
+		tracePath(ctx, op, op.c || '#000');
+	}
+	ctx.restore();
+}
+
+// Remplissage de la zone touchée, étendu de 2 px sous les bords lissés pour éviter un liseré
+function floodFill(op) {
+	const w = drawing.width, h = drawing.height;
+	const x0 = Math.floor(op.x + w / 2), y0 = Math.floor(op.y + h / 2);
+	if (x0 < 0 || y0 < 0 || x0 >= w || y0 >= h) return;
+	const image = ctx.getImageData(0, 0, w, h), d = image.data;
+	const start = (y0 * w + x0) * 4;
+	const [r, g, b, a] = [d[start], d[start + 1], d[start + 2], d[start + 3]];
+	const same = (i) => {
+		const k = i * 4;
+		if (a < 8) return d[k + 3] < 90;
+		return Math.abs(d[k] - r) < 40 && Math.abs(d[k + 1] - g) < 40 && Math.abs(d[k + 2] - b) < 40 && Math.abs(d[k + 3] - a) < 60;
+	};
+
+	const mask = new Uint8Array(w * h), stack = [y0 * w + x0];
+	mask[stack[0]] = 1;
+	const push = (i) => { if (!mask[i] && same(i)) { mask[i] = 1; stack.push(i); } };
+	while (stack.length) {
+		const i = stack.pop(), x = i % w;
+		if (x > 0) push(i - 1);
+		if (x < w - 1) push(i + 1);
+		if (i >= w) push(i - w);
+		if (i < w * (h - 1)) push(i + w);
+	}
+	for (let ring = 2; ring <= 3; ring++) {
+		for (let i = 0; i < mask.length; i++) {
+			if (mask[i] !== ring - 1) continue;
+			const x = i % w;
+			if (x > 0 && !mask[i - 1]) mask[i - 1] = ring;
+			if (x < w - 1 && !mask[i + 1]) mask[i + 1] = ring;
+			if (i >= w && !mask[i - w]) mask[i - w] = ring;
+			if (i < w * (h - 1) && !mask[i + w]) mask[i + w] = ring;
+		}
+	}
+
+	const c = [1, 3, 5].map((n) => parseInt(op.c.slice(n, n + 2), 16));
+	for (let i = 0; i < mask.length; i++) {
+		if (!mask[i]) continue;
+		const k = i * 4;
+		// Au cœur de la zone, la couleur remplace ; au bord, elle passe derrière le trait existant
+		const over = mask[i] === 1 && a >= 8 ? 0 : d[k + 3] / 255;
+		for (let n = 0; n < 3; n++) d[k + n] = d[k + n] * over + c[n] * (1 - over);
+		d[k + 3] = 255;
+	}
+	ctx.putImageData(image, 0, 0);
+}
+
+function addCheckpoint() {
+	const copy = makeCanvas();
+	copy.getContext('2d').drawImage(drawing, 0, 0);
+	checkpoints.push({ count: ops.length, canvas: copy });
+	if (checkpoints.length > 4) checkpoints.shift();
+}
+
+// Redessine tout depuis la dernière image de reprise utilisable
+function redraw() {
+	checkpoints = checkpoints.filter((c) => c.count <= ops.length);
+	const from = checkpoints[checkpoints.length - 1];
+	ctx.clearRect(0, 0, drawing.width, drawing.height);
+	if (from) ctx.drawImage(from.canvas, 0, 0);
+	ops.slice(from ? from.count : 0).forEach(applyOp);
+}
+
+function setFormat() {
+	const [w, h] = FORMATS[state.format];
+	drawing.width = live.width = w;
+	drawing.height = live.height = h;
+	checkpoints = [];
+	redraw();
+	fitSheet();
+}
+
+function fitSheet() {
+	const box = $('stage').getBoundingClientRect(), [w, h] = FORMATS[state.format];
+	const scale = Math.max(0.05, Math.min((box.width - 2) / w, (box.height - 2) / h));
+	sheet.style.width = Math.floor(w * scale) + 'px';
+	sheet.style.height = Math.floor(h * scale) + 'px';
+}
+
+/* ---------- Historique ---------- */
+
+function changed() {
+	sentUrl = '';
+	$('linkRow').hidden = true;
+	$('message').hidden = true;
+	refreshButtons();
+	try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ ops, format: state.format, background: state.background, backgroundColor: state.backgroundColor })); } catch (e) { }
+}
+
+function commit(op) {
+	ops.push(op);
+	redoStack = [];
+	if (ops.length % CHECKPOINT_EVERY === 0) addCheckpoint();
+	changed();
+}
+
+function undo() {
+	if (stroke || !ops.length) return;
+	redoStack.push(ops.pop());
+	redraw();
+	changed();
+}
+
+function redo() {
+	if (stroke || !redoStack.length) return;
+	const op = redoStack.pop();
+	applyOp(op);
+	ops.push(op);
+	if (ops.length % CHECKPOINT_EVERY === 0) addCheckpoint();
+	changed();
+}
+
+const isEmpty = () => !ops.length || ops[ops.length - 1].t === 'clear';
+
+function refreshButtons() {
+	$('undoButton').disabled = !ops.length;
+	$('redoButton').disabled = !redoStack.length;
+	$('clearButton').disabled = $('downloadButton').disabled = isEmpty();
+	$('linkButton').disabled = isEmpty() || sending;
+}
+
+/* ---------- Tracé au pointeur ---------- */
+
+// Coordonnées dans la feuille, à partir de son centre
+function toSheet(e) {
+	const box = sheet.getBoundingClientRect();
+	const round = (n) => Math.round(n * 10) / 10;
+	return [
+		round(((e.clientX - box.left) / box.width - 0.5) * drawing.width),
+		round(((e.clientY - box.top) / box.height - 0.5) * drawing.height),
+	];
+}
+
+function drawLive() {
+	liveCtx.clearRect(0, 0, live.width, live.height);
+	live.style.opacity = stroke && stroke.op.t === 'highlighter' ? HIGHLIGHT_ALPHA : 1;
+	if (!stroke) return;
+	if (stroke.op.t === 'eraser') {
+		// La gomme agit directement sur le dessin
+		ctx.save();
+		ctx.globalCompositeOperation = 'destination-out';
+		tracePath(ctx, stroke.op, '#000');
+		ctx.restore();
+	}
+	else tracePath(liveCtx, stroke.op, stroke.op.c);
+}
+
+sheet.addEventListener('pointerdown', (e) => {
+	if (stroke || e.button !== 0 || !e.isPrimary) return;
+	e.preventDefault();
+	const [x, y] = toSheet(e);
+	if (state.tool === 'fill') {
+		const op = { t: 'fill', x, y, c: state.color };
+		applyOp(op);
+		commit(op);
+		return;
+	}
+	const op = { t: state.tool, s: state.sizes[state.tool], p: [x, y] };
+	if (state.tool !== 'eraser') op.c = state.color;
+	stroke = { id: e.pointerId, op };
+	try { sheet.setPointerCapture(e.pointerId); } catch (err) { }
+	drawLive();
+});
+
+sheet.addEventListener('pointermove', (e) => {
+	moveCursor(e);
+	if (!stroke || e.pointerId !== stroke.id) return;
+	const events = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+	(events.length ? events : [e]).forEach((ev) => {
+		const [x, y] = toSheet(ev), p = stroke.op.p;
+		if (Math.hypot(x - p[p.length - 2], y - p[p.length - 1]) >= 1.5) p.push(x, y);
+	});
+	drawLive();
+});
+
+function endStroke(e) {
+	if (!stroke || e.pointerId !== stroke.id) return;
+	const op = stroke.op;
+	stroke = null;
+	drawLive();
+	if (op.t !== 'eraser') applyOp(op);
+	ops.push(op);
+	// Gomme : on rejoue le trait proprement (le tracé en direct repasse plusieurs fois)
+	if (op.t === 'eraser') redraw();
+	ops.pop();
+	commit(op);
+}
+sheet.addEventListener('pointerup', endStroke);
+sheet.addEventListener('pointercancel', endStroke);
+
+function moveCursor(e) {
+	const sized = e.pointerType !== 'touch' && state.tool !== 'fill';
+	cursor.hidden = !sized;
+	sheet.classList.toggle('sized', sized);
+	if (!sized) return;
+	const box = sheet.getBoundingClientRect();
+	const size = Math.max(3, state.sizes[state.tool] * box.width / drawing.width);
+	cursor.style.width = cursor.style.height = size + 'px';
+	cursor.style.left = e.clientX - box.left + 'px';
+	cursor.style.top = e.clientY - box.top + 'px';
+}
+sheet.addEventListener('pointerleave', () => { cursor.hidden = true; });
+
+/* ---------- Outils et couleurs ---------- */
+
+function setTool(tool) {
+	state.tool = tool;
+	document.querySelectorAll('[data-tool]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.tool === tool));
+	const sized = tool in state.sizes;
+	$('size').disabled = !sized;
+	if (sized) $('size').value = state.sizes[tool];
+	cursor.hidden = true;
+	sheet.classList.remove('sized');
+}
+
+function setColor(color) {
+	state.color = color.toUpperCase();
+	$('color').value = color.toLowerCase();
+	$('colorHex').value = state.color;
+	$('colorHex').classList.remove('invalid');
+	document.querySelectorAll('#palette button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.color === state.color));
+	if (state.tool === 'eraser') setTool('pen');
+}
+
+function setBackground() {
+	const colored = state.background === 'color';
+	$('format').value = state.format;
+	$('background').value = state.background;
+	$('backgroundFields').hidden = !colored;
+	$('backgroundColor').value = state.backgroundColor.toLowerCase();
+	$('backgroundHex').value = state.backgroundColor;
+	$('backgroundHex').classList.remove('invalid');
+	drawing.style.background = colored ? state.backgroundColor : 'transparent';
+}
+
+// Sélecteur de couleur + champ hexadécimal
+function bindColor(picker, hex, apply) {
+	picker.addEventListener('input', () => apply(picker.value.toUpperCase()));
+	hex.addEventListener('input', () => {
+		const value = '#' + hex.value.trim().replace(/^#/, '');
+		const ok = /^#[0-9a-f]{6}$/i.test(value);
+		hex.classList.toggle('invalid', !ok);
+		if (ok) apply(value.toUpperCase());
+	});
+}
+
+/* ---------- Export ---------- */
+
+function exportBlob() {
+	const out = makeCanvas(), c = out.getContext('2d');
+	if (state.background === 'color') {
+		c.fillStyle = state.backgroundColor;
+		c.fillRect(0, 0, out.width, out.height);
+	}
+	c.drawImage(drawing, 0, 0);
+	return new Promise((ok, ko) => out.toBlob((b) => b ? ok(b) : ko(new Error('Export impossible.')), 'image/png'));
+}
+
+async function download() {
+	const url = URL.createObjectURL(await exportBlob());
+	const a = document.createElement('a');
+	const now = new Date(), two = (n) => String(n).padStart(2, '0');
+	a.href = url;
+	a.download = `dessin-${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}-${two(now.getHours())}h${two(now.getMinutes())}.png`;
+	a.click();
+	setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
+async function upload() {
+	if (sentUrl) return sentUrl;
+	let response;
+	const blob = await exportBlob();
+	try { response = await fetch(API + '/', { method: 'POST', headers: { 'Content-Type': 'image/png' }, body: blob }); }
+	catch (e) { throw new Error('L’hébergement des dessins ne répond pas.'); }
+	const data = await response.json().catch(() => ({}));
+	if (!response.ok || !data.url) throw new Error(data.error || 'Le dessin n’a pas pu être envoyé.');
+	return data.url;
+}
+
+function showCopied() {
+	const button = $('linkButton'), copy = $('linkCopy');
+	button.textContent = 'Lien copié';
+	copy.innerHTML = UIIcon('checkmark');
+	clearTimeout(showCopied.timer);
+	showCopied.timer = setTimeout(() => {
+		button.textContent = 'Copier le lien';
+		copy.innerHTML = UIIcon('document.on.document');
+	}, 2000);
+}
+
+async function copyLink() {
+	if (sending || isEmpty()) return;
+	sending = true;
+	refreshButtons();
+	$('message').hidden = true;
+	const version = ops.length + JSON.stringify([ops[ops.length - 1], state.format, state.background, state.backgroundColor]);
+	const pending = upload();
+	// Safari exige que la copie démarre pendant le clic : on lui donne la promesse du lien
+	let copied = Promise.resolve(false);
+	if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+		try {
+			const text = pending.then((url) => new Blob([url], { type: 'text/plain' }));
+			copied = navigator.clipboard.write([new ClipboardItem({ 'text/plain': text })]).then(() => true, () => false);
+		} catch (e) { }
+	}
+	try {
+		const url = await pending;
+		let ok = await copied;
+		if (!ok) ok = await navigator.clipboard.writeText(url).then(() => true, () => false);
+		// Dessin modifié pendant l'envoi : le lien affiché reste celui de la version envoyée
+		if (version === ops.length + JSON.stringify([ops[ops.length - 1], state.format, state.background, state.backgroundColor])) sentUrl = url;
+		$('linkField').value = url;
+		$('linkRow').hidden = false;
+		if (ok) showCopied();
+	} catch (e) {
+		$('message').textContent = e.message;
+		$('message').hidden = false;
+	}
+	sending = false;
+	refreshButtons();
+}
+
+/* ---------- Démarrage ---------- */
+
+function restoreDraft() {
+	try {
+		const draft = JSON.parse(localStorage.getItem(DRAFT_KEY));
+		if (!draft || !Array.isArray(draft.ops)) return;
+		ops = draft.ops;
+		if (FORMATS[draft.format]) state.format = draft.format;
+		if (draft.background === 'none') state.background = 'none';
+		if (/^#[0-9A-F]{6}$/.test(draft.backgroundColor)) state.backgroundColor = draft.backgroundColor;
+	} catch (e) { }
+}
+
+document.querySelectorAll('[data-icon]').forEach((b) => { b.innerHTML = UIIcon(b.dataset.icon); });
+document.querySelectorAll('[data-tool]').forEach((b) => {
+	b.innerHTML = TOOL_ICONS[b.dataset.tool];
+	b.addEventListener('click', () => setTool(b.dataset.tool));
+});
+$('undoButton').innerHTML = TOOL_ICONS.undo;
+$('redoButton').innerHTML = TOOL_ICONS.redo;
+COLORS.forEach((color) => {
+	const b = document.createElement('button');
+	b.type = 'button';
+	b.dataset.color = color;
+	b.style.setProperty('--swatch', color);
+	b.setAttribute('aria-label', 'Couleur ' + color);
+	b.addEventListener('click', () => setColor(color));
+	$('palette').append(b);
+});
+
+$('undoButton').addEventListener('click', undo);
+$('redoButton').addEventListener('click', redo);
+$('clearButton').addEventListener('click', () => { const op = { t: 'clear' }; applyOp(op); commit(op); });
+$('downloadButton').addEventListener('click', download);
+$('linkButton').addEventListener('click', copyLink);
+$('linkField').addEventListener('focus', (e) => e.target.select());
+$('linkCopy').addEventListener('click', async () => {
+	try { await navigator.clipboard.writeText($('linkField').value); showCopied(); }
+	catch (e) { $('linkField').focus(); }
+});
+$('size').addEventListener('input', () => { state.sizes[state.tool] = Number($('size').value); });
+$('format').addEventListener('change', () => { state.format = $('format').value; setFormat(); changed(); });
+$('background').addEventListener('change', () => { state.background = $('background').value; setBackground(); changed(); });
+bindColor($('color'), $('colorHex'), setColor);
+bindColor($('backgroundColor'), $('backgroundHex'), (c) => { state.backgroundColor = c; setBackground(); changed(); });
+
+document.addEventListener('keydown', (e) => {
+	if (e.target.matches('input[type="text"]')) return;
+	const key = e.key.toLowerCase();
+	if (e.ctrlKey || e.metaKey) {
+		if (key === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
+		else if (key === 'y') { e.preventDefault(); redo(); }
+		return;
+	}
+	const tool = { b: 'pen', h: 'highlighter', e: 'eraser', g: 'fill' }[key];
+	if (tool && !stroke) setTool(tool);
+});
+
+// Pas de rechargement automatique pendant un tracé ou un envoi (le brouillon est conservé)
+window.FreshCanReload = () => !stroke && !sending;
+
+$('linkButton').hidden = !API;
+restoreDraft();
+setBackground();
+setFormat();
+setTool('pen');
+setColor('#000000');
+refreshButtons();
+new ResizeObserver(fitSheet).observe($('stage'));

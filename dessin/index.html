@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr" class="apple">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+	<meta name="robots" content="noindex">
+	<title>Dessin</title>
+	<link rel="icon" href="../-common/resources/favicon.png" type="image/png">
+	<link rel="stylesheet" href="../-common/styles/apple.css?v=2026122501" />
+	<link rel="stylesheet" href="./style.css?v=2026122501" />
+	<script src="../-common/utils/color-scheme.js?v=2026122501"></script>
+	<script src="../-common/utils/icons.js?v=2026122501"></script>
+</head>
+
+<body>
+	<header>
+		<h1>Dessin</h1>
+		<button id="downloadButton" type="button" class="ui-icon ui-glass-button" data-icon="square.and.arrow.down" title="Télécharger l’image" aria-label="Télécharger l’image"></button>
+		<button type="button" class="ui-icon ui-glass-button" data-scheme-toggle aria-label="Mode clair ou sombre"></button>
+		<button id="linkButton" type="button" class="ui-primary" hidden>Copier le lien</button>
+	</header>
+
+	<div id="options">
+		<label>Format
+			<select id="format">
+				<option value="landscape">Paysage</option>
+				<option value="square">Carré</option>
+			</select>
+		</label>
+		<label>Fond
+			<select id="background">
+				<option value="color">Couleur</option>
+				<option value="none">Transparent</option>
+			</select>
+		</label>
+		<span id="backgroundFields">
+			<input id="backgroundColor" type="color" value="#ffffff" aria-label="Couleur du fond">
+			<input id="backgroundHex" type="text" class="color-hex" maxlength="7" spellcheck="false" aria-label="Code hexadécimal du fond">
+		</span>
+	</div>
+
+	<!-- Lien du dessin envoyé -->
+	<div id="linkRow" hidden>
+		<input id="linkField" type="text" readonly aria-label="Lien du dessin">
+		<button id="linkCopy" type="button" class="ui-icon" data-icon="document.on.document" title="Copier" aria-label="Copier le lien"></button>
+	</div>
+	<p id="message" role="status" aria-live="polite" hidden></p>
+
+	<main id="stage">
+		<div id="sheet" class="ui-checker">
+			<canvas id="drawing" aria-label="Zone de dessin"></canvas>
+			<canvas id="live" aria-hidden="true"></canvas>
+			<div id="cursor" hidden></div>
+		</div>
+	</main>
+
+	<footer id="toolbar">
+		<div class="tools">
+			<div class="group" id="tools" role="group" aria-label="Outils">
+				<button type="button" class="ui-icon" data-tool="pen" title="Crayon (B)" aria-label="Crayon"></button>
+				<button type="button" class="ui-icon" data-tool="highlighter" title="Surligneur (H)" aria-label="Surligneur"></button>
+				<button type="button" class="ui-icon" data-tool="eraser" title="Gomme (E)" aria-label="Gomme"></button>
+				<button type="button" class="ui-icon" data-tool="fill" title="Pot de peinture (G)" aria-label="Pot de peinture"></button>
+			</div>
+			<div class="group">
+				<button id="undoButton" type="button" class="ui-icon" title="Annuler (Ctrl + Z)" aria-label="Annuler"></button>
+				<button id="redoButton" type="button" class="ui-icon" title="Rétablir (Ctrl + Maj + Z)" aria-label="Rétablir"></button>
+				<button id="clearButton" type="button" class="ui-icon ui-danger" data-icon="trash" title="Tout effacer" aria-label="Tout effacer"></button>
+			</div>
+		</div>
+		<div id="palette" role="group" aria-label="Couleurs"></div>
+		<div class="fine">
+			<input id="color" type="color" aria-label="Autre couleur">
+			<input id="colorHex" type="text" class="color-hex" maxlength="7" spellcheck="false" aria-label="Code hexadécimal de la couleur">
+			<input id="size" type="range" min="2" max="120" aria-label="Épaisseur">
+		</div>
+	</footer>
+
+	<script src="./config.js?v=2026122501"></script>
+	<script src="./script.js?v=2026122501"></script>
+	<script src="../-common/utils/fresh.js?v=2026122501" data-version="2026122501" data-version-url="version.txt"></script>
+</body>
+
+</html>
