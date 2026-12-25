@@ -328,18 +328,48 @@ function bindColor(picker, hex, apply) {
 
 /* ---------- Export ---------- */
 
-function exportBlob() {
-	const out = makeCanvas(), c = out.getContext('2d');
-	if (state.background === 'color') {
-		c.fillStyle = state.backgroundColor;
-		c.fillRect(0, 0, out.width, out.height);
+// Zone réellement dessinée, avec une petite marge (null si la feuille est vide)
+function drawnArea() {
+	const w = drawing.width, h = drawing.height, d = ctx.getImageData(0, 0, w, h).data, margin = 8;
+	let left = w, top = h, right = -1, bottom = -1;
+	for (let y = 0, k = 3; y < h; y++) {
+		for (let x = 0; x < w; x++, k += 4) {
+			if (d[k] < 8) continue;
+			if (x < left) left = x;
+			if (x > right) right = x;
+			if (y < top) top = y;
+			bottom = y;
+		}
 	}
-	c.drawImage(drawing, 0, 0);
+	if (right < 0) return null;
+	left = Math.max(0, left - margin);
+	top = Math.max(0, top - margin);
+	return { left, top, width: Math.min(w, right + 1 + margin) - left, height: Math.min(h, bottom + 1 + margin) - top };
+}
+
+// Fond coloré : la feuille entière. Fond transparent : seulement la zone dessinée.
+// Pour un lien, la largeur de la feuille est gardée et le dessin est calé à gauche : le
+// multichat affiche les images sur toute sa largeur, un petit dessin y serait agrandi.
+function exportBlob(forLink) {
+	const out = makeCanvas(), c = out.getContext('2d');
+	const area = state.background === 'none' ? drawnArea() : null;
+	if (area) {
+		if (!forLink) out.width = area.width;
+		out.height = area.height;
+		c.drawImage(drawing, -area.left, -area.top);
+	}
+	else {
+		if (state.background === 'color') {
+			c.fillStyle = state.backgroundColor;
+			c.fillRect(0, 0, out.width, out.height);
+		}
+		c.drawImage(drawing, 0, 0);
+	}
 	return new Promise((ok, ko) => out.toBlob((b) => b ? ok(b) : ko(new Error('Export impossible.')), 'image/png'));
 }
 
 async function download() {
-	const url = URL.createObjectURL(await exportBlob());
+	const url = URL.createObjectURL(await exportBlob(false));
 	const a = document.createElement('a');
 	const now = new Date(), two = (n) => String(n).padStart(2, '0');
 	a.href = url;
@@ -351,7 +381,7 @@ async function download() {
 async function upload() {
 	if (sentUrl) return sentUrl;
 	let response;
-	const blob = await exportBlob();
+	const blob = await exportBlob(true);
 	try { response = await fetch(API + '/', { method: 'POST', headers: { 'Content-Type': 'image/png' }, body: blob }); }
 	catch (e) { throw new Error('L’hébergement des dessins ne répond pas.'); }
 	const data = await response.json().catch(() => ({}));
