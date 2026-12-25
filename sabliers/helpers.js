@@ -231,4 +231,4 @@ class Hourglass {
 }
 
 // Couleur de fond de chaque blason (halo du style Minimaliste)
-const CREST_COLORS = { gryffondor: '#feb447', serpentard: '#adcfda', serdaigle: '#06227b', poufsouffle: '#212028' };
+const CREST_COLORS = { gryffondor: '#8c0007', serpentard: '#095d67', serdaigle: '#06227b', poufsouffle: '#ffd600' };
